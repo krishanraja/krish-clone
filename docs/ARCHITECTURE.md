@@ -22,6 +22,11 @@ config/sources.json ──> sources gate ──> measure (cached) ──> who is
 | twin check | `twin.py` | one recording | ready / reshoot, per HeyGen rejection reason | pure |
 | evaluate | `evaluate.py` | real and cloned clips | speaker-similarity verdict, blind A/B pack and score | pack refuses to overwrite |
 | likeness | `likeness.py` | real photos or video, generated stills or video | face identity per generated file: fidelity, drift, presence, and how the files agree | pure, writes nothing |
+| face profile | `faceprofile.py` | his own photos | landmark geometry, colour, expression and their spread, written only to `--out` outside the repository | rewritten each run |
+| speaker check | `speaker.py` | enrolment clips he confirmed | ECAPA speaker similarity for each segment (optional `speaker` extra; without it segments say "speaker not verified") | model kept under the runtime folder, `cache/ecapa` |
+| listening panel | `panel.py` | an A/B pack's key and the local listener list | one folder per listener, `answers.csv`, the scored record | refuses to overwrite |
+| registry | `registry.py` | `config/synthetic-approvals.json` | the approved synthetic voices and likenesses; `verify` checks a still's sha256 | `list`, `check` and `verify` only read; `add` and `withdraw` refuse a bad entry before any write |
+| runtime paths | `paths.py` | `config/studio.json`, `KRISH_CLONE_HOME` | the runtime folder | read each run |
 
 ## Decisions worth knowing
 
