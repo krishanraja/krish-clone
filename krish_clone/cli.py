@@ -324,6 +324,8 @@ def _registry(args) -> int:
     from . import registry
 
     path = Path(args.file)
+    if args.paths and args.action != "verify":
+        raise registry.RegistryError(f"{args.action} takes at most one NAME; only verify takes files")
     if args.action == "add":
         own = {"NAME": args.name, "--kind": args.kind, "--platform": args.platform,
                "--platform-name": args.platform_name, "--platform-ref": args.platform_ref}
@@ -350,8 +352,6 @@ def _registry(args) -> int:
         entry = registry.withdraw(path, args.name, args.words, args.on)
         print(f"withdrawn {entry.name} on {args.on}")
         return 0
-    if args.paths and args.action != "verify":
-        raise registry.RegistryError(f"{args.action} takes at most one NAME; only verify takes files")
     approvals = registry.load(path)
     if args.action == "verify":
         files = ([args.name] if args.name else []) + list(args.paths)

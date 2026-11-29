@@ -292,6 +292,25 @@ class VerifyTest(unittest.TestCase):
         with redirect_stdout(io.StringIO()):
             self.assertEqual(cli.main(["registry", "list", "a", "b", "--file", str(self.file)]), 3)
 
+    def test_withdraw_and_add_refuse_a_second_name_and_change_nothing(self):
+        second = self.still.with_name("second.bin")
+        second.write_bytes(b"second test still bytes, not a face")
+        registry.add_own_say_so(self.file, name="krish-still-test-2", kind="likeness", platform="higgsfield",
+                                platform_name="Test still 2", platform_ref=registry.sha256_bytes(second.read_bytes()),
+                                words="test words, not Krish's", on="2026-11-20")
+        before = self.file.read_text(encoding="utf-8")
+        with redirect_stdout(io.StringIO()):
+            self.assertEqual(cli.main(["registry", "withdraw", "krish-still-test", "krish-still-test-2",
+                                       "--words", "test: take it back", "--on", "2026-11-21",
+                                       "--file", str(self.file)]), 3)
+            self.assertEqual(cli.main(["registry", "add", "krish-still-test-3", "extra", "--kind", "likeness",
+                                       "--platform", "higgsfield", "--platform-name", "Test still 3",
+                                       "--platform-ref", "c" * 64, "--words", "test", "--on", "2026-11-21",
+                                       "--file", str(self.file)]), 3)
+        self.assertEqual(self.file.read_text(encoding="utf-8"), before)
+        active = {entry.name for entry in registry.load(self.file) if entry.withdrawn is None}
+        self.assertEqual(active, {"krish-still-test", "krish-still-test-2"})
+
 
 class RegistryAddTest(unittest.TestCase):
     """The optional route: Krish approves a scored listening-panel record."""
