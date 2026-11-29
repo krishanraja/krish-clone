@@ -22,6 +22,7 @@ The engine that builds Krish's voice and likeness training library from his own 
 
 <!-- north-star-state {"week_of":"2026-11-09","week_target":null,"current":null,"current_as_of":null,"current_source":null,"urgency":4,"urgency_reason":"North Star not set; Krish sets it"} --> **North Star number: U4, not measured.** The North Star is not set (`docs/NORTH_STAR.md`; a proposal waits on Krish), so there is no number yet.
 
+- the North Star now names what it serves above it (the Serves line Krish approved on 2026-11-29), so the auditor's vision check can trace its number to the Ikigai or the priority ladder. (2026-11-29)
 - `clone registry verify FILE...` recomputes each still's sha256 and says whether it is an approved Higgsfield still in config/synthetic-approvals.json, read only, exiting 1 if any file is not; every other registry action refuses an extra positional argument before it writes (docs/REGISTRY.md, "Checking a still before use"). The README now says the repository's job in the fleet: the identity and consent layer, the likeness and voice judge, and the training library. The test count: the CI suite (.github/workflows/tests.yml, which installs content-watcher, numpy, OpenCV and onnxruntime) runs 67 tests, 66 pass and 1 is skipped (insightface not installed); the older lines giving 28, 47 and 57 are dated history, not the current count. Without those extras the suite cannot import 8 test modules, so a bare checkout is not a test run. No ElevenLabs, HeyGen or Higgsfield call, no upload, no spend. (2026-11-29)
 - documentation checked against the code and brought up to date. The README says the repository's place in Krish's AI second brain (an engine that serves organising the mundane), lists docs/GENERATORS.md and gives the current registry (ten approvals: four voices and six headshot stills) and test count (67 with the CI extras, 66 pass and 1 skipped). docs/ARCHITECTURE.md now covers faceprofile, speaker, panel, registry and runtime paths; STRATEGY, EVALUATION and GENERATORS name the approvals made after 2026-11-15. Every relative link and repository path in the docs resolves, apart from content-engine and ai-harness paths named as theirs. NOW.md still carries the older test counts (28, 47, 57) as dated history. No ElevenLabs, HeyGen or Higgsfield call, no upload, no spend. (2026-11-29)
 - six generated headshots approved and in the registry by file hash (1 with broader shoulders, 3, 4, 5 loft window, 6, plus the original 1); all filed to his brand kit. (2026-11-18)
@@ -61,7 +62,7 @@ The engine that builds Krish's voice and likeness training library from his own 
 
 ## What is next and what is waiting on Krish
 
-- Next (2026-11-29): content-engine's cover route checks each generated headshot before it uses one, by running `clone registry verify` where this package is installed or by the same sha256 match against config/synthetic-approvals.json (it cannot import this package; docs/REGISTRY.md).
+- Next (2026-11-29): none from this change.
 **Next action: the free local evaluation, on a home computer.** It reads face and voice media, so it runs only on Krish's machine; a cloud session never touches those files. The exact commands are in `docs/RUNBOOK.md`, "Next: the free local evaluation":
 
 1. Install or update, then `clone doctor`.
