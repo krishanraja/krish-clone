@@ -3,6 +3,8 @@
 Status: Not set
 Owner: Krish Raja
 
+Serves: the Ikigai's "organise the mundane": Krish appears in more Make Your Mind Up pieces than he can record, through synthetic voices and likenesses he approved by the exact file.
+
 Only Krish sets this. Until he does, every session says so before starting.
 
 Proposed to him on 2026-10-29, not adopted:
