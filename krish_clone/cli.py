@@ -324,6 +324,8 @@ def _registry(args) -> int:
     from . import registry
 
     path = Path(args.file)
+    if args.paths and args.action != "verify":
+        raise registry.RegistryError(f"{args.action} takes at most one NAME; only verify takes files")
     if args.action == "add":
         own = {"NAME": args.name, "--kind": args.kind, "--platform": args.platform,
                "--platform-name": args.platform_name, "--platform-ref": args.platform_ref}
@@ -351,6 +353,21 @@ def _registry(args) -> int:
         print(f"withdrawn {entry.name} on {args.on}")
         return 0
     approvals = registry.load(path)
+    if args.action == "verify":
+        files = ([args.name] if args.name else []) + list(args.paths)
+        if not files:
+            raise registry.RegistryError("verify needs one or more still files")
+        unapproved = 0
+        for file, sha, name in registry.verify_files(approvals, files):
+            if sha is None:
+                unapproved += 1
+                print(f"NOT APPROVED  {file}  (not a readable file)")
+            elif name is None:
+                unapproved += 1
+                print(f"NOT APPROVED  {file}  sha256 {sha}")
+            else:
+                print(f"approved {name}  {file}  sha256 {sha}")
+        return 1 if unapproved else 0
     if args.action == "check":
         print(f"ok: {len(approvals)} entr{'y' if len(approvals) == 1 else 'ies'}, format {registry.FORMAT}")
         return 0
@@ -495,8 +512,10 @@ def parser() -> argparse.ArgumentParser:
     rec.add_argument("--listener", required=True, help="the listener's id, such as L03")
     rec.add_argument("--sheet", required=True, help="their filled sheet.csv")
     reg = sub.add_parser("registry", help="the approved synthetic voices and likenesses (config/synthetic-approvals.json)")
-    reg.add_argument("action", nargs="?", choices=["list", "check", "add", "withdraw"], default="list")
-    reg.add_argument("name", nargs="?", help="withdraw, or add on his own say-so: the clone's registry name")
+    reg.add_argument("action", nargs="?", choices=["list", "check", "add", "withdraw", "verify"], default="list")
+    reg.add_argument("name", nargs="?", help="withdraw, or add on his own say-so: the clone's registry name; "
+                     "verify: the first still file")
+    reg.add_argument("paths", nargs="*", help="verify: more still files, each checked by its sha256")
     reg.add_argument("--file", default=None, help="the registry file (default: config/synthetic-approvals.json)")
     reg.add_argument("--record", help="add: the scored listening-panel record Krish approved (the optional route)")
     reg.add_argument("--kind", choices=["voice", "likeness"], help="add on his own say-so")

@@ -229,6 +229,89 @@ class OwnSaySoTest(unittest.TestCase):
         self.assertIn("own_say_so", listed)
 
 
+class VerifyTest(unittest.TestCase):
+    """clone registry verify: a still is approved only when its exact bytes hash to an active higgsfield entry."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        root = Path(self.tmp.name)
+        self.still = root / "still.bin"
+        self.still.write_bytes(b"test still bytes, not a face")  # stub bytes only; no media enters the repository
+        self.ref = registry.sha256_bytes(self.still.read_bytes())
+        self.file = root / "synthetic-approvals.json"
+        self.file.write_text(text(), encoding="utf-8")
+        registry.add_own_say_so(self.file, name="krish-still-test", kind="likeness", platform="higgsfield",
+                                platform_name="Test still", platform_ref=self.ref,
+                                words="test words, not Krish's", on="2026-11-20")
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def run_cli(self, *argv):
+        with redirect_stdout(io.StringIO()) as printed:
+            code = cli.main(["registry", "verify", *argv, "--file", str(self.file)])
+        return code, printed.getvalue()
+
+    def test_a_still_whose_bytes_hash_to_an_active_entry_passes(self):
+        ((path, sha, name),) = registry.verify_files(registry.load(self.file), [self.still])
+        self.assertEqual((path, sha, name), (self.still, self.ref, "krish-still-test"))
+        code, printed = self.run_cli(str(self.still))
+        self.assertEqual(code, 0)
+        self.assertIn("approved krish-still-test", printed)
+
+    def test_a_changed_byte_fails(self):
+        changed = self.still.with_name("changed.bin")
+        data = bytearray(self.still.read_bytes())
+        data[0] ^= 1
+        changed.write_bytes(bytes(data))
+        ((_, sha, name),) = registry.verify_files(registry.load(self.file), [changed])
+        self.assertNotEqual(sha, self.ref)
+        self.assertIsNone(name)
+        code, printed = self.run_cli(str(self.still), str(changed))
+        self.assertEqual(code, 1)  # one file not approved fails the whole check
+        self.assertIn("approved krish-still-test", printed)
+        self.assertIn("NOT APPROVED", printed)
+
+    def test_a_withdrawn_entry_fails(self):
+        registry.withdraw(self.file, "krish-still-test", "test: take it back", "2026-11-21")
+        ((_, sha, name),) = registry.verify_files(registry.load(self.file), [self.still])
+        self.assertEqual((sha, name), (self.ref, None))
+        self.assertEqual(self.run_cli(str(self.still))[0], 1)
+
+    def test_a_voice_or_heygen_ref_never_approves_a_file_and_a_missing_file_fails(self):
+        approvals = [registry.Approval(name="krish-voice-test", kind="voice", platform="elevenlabs",
+                                       basis="own_say_so", approved_sha256="b" * 64, approved_words="test",
+                                       approved_on="2026-11-20", platform_name="Test", platform_ref=self.ref)]
+        self.assertIsNone(registry.verify_files(approvals, [self.still])[0][2])
+        missing = self.still.with_name("missing.bin")
+        self.assertEqual(registry.verify_files(registry.load(self.file), [missing]), [(missing, None, None)])
+        self.assertEqual(self.run_cli(str(missing))[0], 1)
+
+    def test_verify_needs_a_file_and_only_verify_takes_files(self):
+        self.assertEqual(self.run_cli()[0], 3)
+        with redirect_stdout(io.StringIO()):
+            self.assertEqual(cli.main(["registry", "list", "a", "b", "--file", str(self.file)]), 3)
+
+    def test_withdraw_and_add_refuse_a_second_name_and_change_nothing(self):
+        second = self.still.with_name("second.bin")
+        second.write_bytes(b"second test still bytes, not a face")
+        registry.add_own_say_so(self.file, name="krish-still-test-2", kind="likeness", platform="higgsfield",
+                                platform_name="Test still 2", platform_ref=registry.sha256_bytes(second.read_bytes()),
+                                words="test words, not Krish's", on="2026-11-20")
+        before = self.file.read_text(encoding="utf-8")
+        with redirect_stdout(io.StringIO()):
+            self.assertEqual(cli.main(["registry", "withdraw", "krish-still-test", "krish-still-test-2",
+                                       "--words", "test: take it back", "--on", "2026-11-21",
+                                       "--file", str(self.file)]), 3)
+            self.assertEqual(cli.main(["registry", "add", "krish-still-test-3", "extra", "--kind", "likeness",
+                                       "--platform", "higgsfield", "--platform-name", "Test still 3",
+                                       "--platform-ref", "c" * 64, "--words", "test", "--on", "2026-11-21",
+                                       "--file", str(self.file)]), 3)
+        self.assertEqual(self.file.read_text(encoding="utf-8"), before)
+        active = {entry.name for entry in registry.load(self.file) if entry.withdrawn is None}
+        self.assertEqual(active, {"krish-still-test", "krish-still-test-2"})
+
+
 class RegistryAddTest(unittest.TestCase):
     """The optional route: Krish approves a scored listening-panel record."""
     def setUp(self):
