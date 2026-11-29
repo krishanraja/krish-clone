@@ -37,6 +37,8 @@ The workspace already holds a cloned voice called "Krish". Its free preview scor
 3. **Capture** (no spend). The voice session from `reading-script.md`; the twin take, passed by `clone twincheck`.
 4. **Train and judge** (spend, each step approved when it happens). Upload the exported MP3s to a Professional Voice Clone; upload the twin take to HeyGen. Pass: Krish approves the clone on his own say-so, and it goes in the registry (`docs/REGISTRY.md`); `clone evaluate` and the blind A/B, where at most 60% of listeners pick the clone, are optional evidence (Ruling, Krish, 2026-11-15). Approved on 2026-11-15: the ElevenLabs voice "Krish Remix", and the HeyGen avatar "Krish Raja" with its voice "Krish Voice". Each finished piece made with them still comes to him before it goes out.
 
+Every consumer of a `higgsfield` likeness entry checks the file it is about to use against the entry's sha256 (`clone registry verify`, `docs/REGISTRY.md`): the entry approves those exact bytes and nothing else, so an edited or re-encoded still waits for his approval of the new file.
+
 ## Still open, and why
 
 - Only Krish can record the voice session and the twin take, and approve each upload.

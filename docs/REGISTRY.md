@@ -106,6 +106,16 @@ A reader must:
 
 The Python reader here is `krish_clone/registry.py` (`parse`, `load`, `find`); content-engine keeps its own small reader in `scripts/velib/lint.py`, because it cannot import this package.
 
+## Checking a still before use
+
+A `higgsfield` entry approves one exact file: its `platform_ref` is that still's sha256. Before a still is used, filed or put on a cover, check the file itself:
+
+```sh
+clone registry verify <still.png> [<another.png> ...]
+```
+
+It reads the registry, recomputes each file's sha256 and prints `approved <name>` or `NOT APPROVED` per file, with the hash. It exits 0 only when every file matches an active (unwithdrawn) higgsfield likeness entry, and 1 otherwise, so a script can stop on it. A cropped, resized, recoloured or re-encoded still hashes differently and is not approved until Krish approves that file. It only reads: nothing is written, uploaded or spent. In Python it is `registry.verify_files(approvals, paths)`, which returns each path, its sha256 (None when the file cannot be read) and the matching entry's name or None.
+
 ## Adding and withdrawing
 
 Only with Krish's words in hand. On his own say-so, naming the clone exactly as its platform shows it:

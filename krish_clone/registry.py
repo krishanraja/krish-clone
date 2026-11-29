@@ -211,6 +211,34 @@ def find(approvals: list[Approval], name: str, kind: str) -> Approval | None:
     return None
 
 
+def file_sha256(path: Path) -> str:
+    """The sha256 of a file's exact bytes, read in pieces so a large still never sits whole in memory."""
+    digest = hashlib.sha256()
+    with Path(path).open("rb") as handle:
+        for piece in iter(lambda: handle.read(1 << 20), b""):
+            digest.update(piece)
+    return digest.hexdigest()
+
+
+def verify_files(approvals: list[Approval], paths) -> list[tuple[Path, str | None, str | None]]:
+    """For each file: its path, the sha256 of its bytes (None when it cannot be read) and the name of the active
+    higgsfield likeness entry whose platform_ref is that sha256, or None. A still is approved only byte for byte: a
+    changed, cropped or re-encoded file hashes differently and matches nothing, and a withdrawn entry never matches.
+    Reads only; writes nothing."""
+    approved = {a.platform_ref: a.name for a in approvals
+                if a.active and a.kind == "likeness" and a.platform == "higgsfield" and a.platform_ref}
+    results = []
+    for path in paths:
+        path = Path(path)
+        try:
+            sha = file_sha256(path)
+        except OSError:
+            results.append((path, None, None))
+            continue
+        results.append((path, sha, approved.get(sha)))
+    return results
+
+
 def _write(path: Path, data: dict) -> None:
     text = json.dumps(data, indent=2, ensure_ascii=False) + "\n"
     parse(text)  # never write a registry a reader would refuse
