@@ -236,10 +236,19 @@ def agreement(verdicts: dict[str, str], labels: dict[str, str], config: dict) ->
 
 
 def gate_takes(real: dict[str, object], takes: dict[str, object], embed: Callable, config: dict,
-               labels: dict[str, str] | None = None) -> dict:
-    """Score every take and, with labels, how far the gate agrees with Krish. Returns the summary and per-take reports."""
+               labels: dict[str, str] | None = None, hashes: dict[str, str] | None = None) -> dict:
+    """Score every take and, with labels, how far the gate agrees with Krish. Returns the summary and per-take reports.
+
+    hashes maps each take's file name to the sha256 of its bytes. content-engine matches a take by those bytes,
+    never by its name, so every report that should block or clear a take in ve carries them.
+    """
     ref = reference(real, embed, config)
-    reports = [judge_take(name, samples, ref, embed, config) for name, samples in takes.items()]
+    reports = []
+    for name, samples in takes.items():
+        report = judge_take(name, samples, ref, embed, config)
+        report["file"] = name
+        report["sha256"] = (hashes or {}).get(name)
+        reports.append(report)
     summary = {
         "format": "krish-clone.gate-report/1",
         "mode": "takes",
@@ -251,6 +260,8 @@ def gate_takes(real: dict[str, object], takes: dict[str, object], embed: Callabl
         "takes": len(reports),
         "passed": sum(r["verdict"] == "pass" for r in reports),
         "verdicts": {r["take"]: r["verdict"] for r in reports},
+        "gated": [{"file": r["file"], "sha256": r["sha256"], "verdict": r["verdict"], "reasons": r["failed"]}
+                  for r in reports],
     }
     if labels is not None:
         summary["agreement"] = agreement(summary["verdicts"], labels, config)
@@ -350,6 +361,18 @@ def write_reports(result: dict, out: Path) -> list[Path]:
     summary = result.get("summary", result)
     summary_path.write_text(json.dumps(summary, indent=2), encoding="utf-8")
     return [summary_path] + written
+
+
+def file_hashes(paths: Iterable[Path]) -> dict[str, str]:
+    """The sha256 of each file's bytes, keyed by its file name, as content-engine's ve reads the gate."""
+    found: dict[str, str] = {}
+    for path in paths:
+        digest = hashlib.sha256()
+        with open(path, "rb") as handle:
+            for chunk in iter(lambda: handle.read(1 << 20), b""):
+                digest.update(chunk)
+        found[Path(path).name] = digest.hexdigest()
+    return found
 
 
 def named(paths: Iterable[Path], load: Callable) -> dict[str, object]:

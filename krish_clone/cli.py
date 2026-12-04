@@ -265,7 +265,9 @@ def _gate(args) -> int:
         print("gate: name the clone takes with --takes (or use --phrases with --clone and --stock)", file=sys.stderr)
         return 2
     labels = gate.read_labels(Path(args.labels)) if args.labels else None
-    result = gate.gate_takes(real, gate.named(audio(args.takes), media.samples16k), verifier.embed, config, labels)
+    take_paths = list(audio(args.takes))
+    result = gate.gate_takes(real, gate.named(take_paths, media.samples16k), verifier.embed, config, labels,
+                             gate.file_hashes(take_paths))
     written = gate.write_reports(result, out)
     summary = result["summary"]
     print(f"gate: {summary['passed']} of {summary['takes']} takes pass; trusted: {summary['agreement']['trusted']} "

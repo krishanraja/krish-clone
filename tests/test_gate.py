@@ -127,6 +127,23 @@ class LabelsAndReportsTest(unittest.TestCase):
             with self.assertRaises(FileExistsError):
                 gate.write_reports(result, Path(tmp) / "run")
 
+    def test_each_take_report_names_the_sha256_of_its_bytes(self):
+        import hashlib
+
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "one.wav"
+            path.write_bytes(b"not really audio, only bytes to hash")
+            hashes = gate.file_hashes([path])
+            self.assertEqual(hashes, {"one.wav": hashlib.sha256(path.read_bytes()).hexdigest()})
+            result = gate.gate_takes(real_clips(), {"one.wav": voice(seed=9)}, embed, gate.load_config(),
+                                     hashes=hashes)
+            take = result["takes"][0]
+            self.assertEqual(take["file"], "one.wav")
+            self.assertEqual(take["sha256"], hashes["one.wav"])
+            self.assertEqual(result["summary"]["gated"],
+                             [{"file": "one.wav", "sha256": hashes["one.wav"], "verdict": take["verdict"],
+                               "reasons": take["failed"]}])
+
     def test_two_files_with_one_name_are_refused(self):
         with self.assertRaises(gate.GateError):
             gate.named([Path("a/x.wav"), Path("b/x.wav")], lambda p: None)
