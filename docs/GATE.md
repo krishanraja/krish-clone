@@ -26,7 +26,7 @@ Each take is judged against his real reference clips on two things:
 
 A band's half-width is the larger of `relative` times the real median and `absolute` (`takes.delivery.measures`). A take passes only when every check passes; each check in its report says its value, its band or threshold, and why it failed.
 
-The output is one JSON report per take (`<out>\takes\<take file>.gate.json`) and a summary (`<out>\gate-report.json`) with the identity floor, the delivery bands, every verdict and the agreement. It never overwrites an earlier run.
+The output is one JSON report per take (`<out>\takes\<take file>.gate.json`) and a summary (`<out>\gate-report.json`) with the identity floor, the delivery bands, every verdict and the agreement. It never overwrites an earlier run. Each take report, and the summary's `gated` list, carries `file` and `sha256` (the sha256 of the take's bytes): content-engine's `ve ingest` and `ve file` match a take by those bytes, never by its name, and refuse one this gate marked fail (content-engine `scripts/velib/clone_gate.py`; copy `gate-report.json` to the piece's `clone-gate.json` or name it with `--gate-report`).
 
 ### Trusting the gate: Krish's labels
 
