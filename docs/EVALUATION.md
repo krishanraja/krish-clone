@@ -15,6 +15,10 @@ Calibration on 2026-10-29 (all scores are cosine similarity to Krish's centroid)
 
 So the speaker floor used to reject other voices from the library (0.45) sits in the empty gap, and the clone already on the account measurably does not sound like him to a model. That is the baseline the Professional Voice Clone must beat.
 
+## The take gate (`clone gate`)
+
+The same speaker similarity, applied to each clone take one at a time with delivery measures beside it, so a take that does not sound like him is stopped before it reaches his ear. Trusted only once it agrees with his own pass or fail labels on at least 80% of takes. `docs/GATE.md`.
+
 ## Face identity
 
 ArcFace (buffalo_l). Calibration on 2026-10-29: three photos of Krish against their own centroid 0.85 to 0.89; seven strangers (insightface's sample photos) -0.07 to 0.06. The identity floor is 0.55, contentarchives' threshold measured on his own library.

@@ -21,6 +21,7 @@ config/sources.json ──> sources gate ──> measure (cached) ──> who is
 | export | `export.py` | library | `elevenlabs-pvc-NN.mp3` at the PVC spec | refuses to overwrite |
 | twin check | `twin.py` | one recording | ready / reshoot, per HeyGen rejection reason | pure |
 | evaluate | `evaluate.py` | real and cloned clips | speaker-similarity verdict, blind A/B pack and score | pack refuses to overwrite |
+| take gate | `gate.py` | his real clips, clone takes, his typed labels, `config/gate.json` | one JSON report per take (identity, pitch range, speaking rate, pauses), a summary with agreement against his labels; `--phrases` scores whether his voiceprint separates him from his clone | refuses to overwrite; `--out` outside the repository |
 | likeness | `likeness.py` | real photos or video, generated stills or video | face identity per generated file: fidelity, drift, presence, and how the files agree | pure, writes nothing |
 | face profile | `faceprofile.py` | his own photos | landmark geometry, colour, expression and their spread, written only to `--out` outside the repository | rewritten each run |
 | speaker check | `speaker.py` | enrolment clips he confirmed | ECAPA speaker similarity for each segment (optional `speaker` extra; without it segments say "speaker not verified") | model kept under the runtime folder, `cache/ecapa` |

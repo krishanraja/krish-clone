@@ -15,6 +15,8 @@ Written 2026-10-29 from every folder Krish named, the code of the three reposito
 | Tall and wide cuts would double count minutes | **Closed.** Repeats are found acoustically and skipped. |
 | Identity needed photos from folders not yet approved | **Closed.** The gallery defaults to the dominant face in the approved source. |
 | Thresholds were guesses | **Calibrated** on other voices and other faces (`docs/EVALUATION.md`). |
+| Every clone take reached Krish's ear, good or bad | **Closed in code, 2026-12-04; not yet trusted.** `clone gate` scores each take for identity and delivery against his real clips and measures its agreement with his own pass or fail labels; it is trusted only at 80% (`docs/GATE.md`). The first reading, on the round 5 to 7 takes he labels, runs on his home computer. |
+| Whether his voiceprint could tell him from his clone | **Harness built, 2026-12-04; not run.** `clone gate --phrases` against a bar declared in `config/gate.json` before any run. A weak factor only, whatever it reads (`docs/GATE.md`). |
 | No test that a generated face is still him | **Closed in code, 2026-11-15.** `clone likeness` judges any generator's stills or video against his own photos: fidelity, drift within a clip, the face staying in shot (`docs/EVALUATION.md`). Tested on synthetic faces; his own baseline (an existing HeyGen video against his seed photos) runs at home. |
 
 ## A finding worth acting on
