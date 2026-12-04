@@ -241,6 +241,38 @@ def _evaluate(args) -> int:
     return 0 if result["verdict"] == "pass" else 1
 
 
+def _gate(args) -> int:
+    from . import gate, speaker
+
+    out = Path(args.out).resolve()
+    repo = Path(__file__).resolve().parents[1]
+    if out == repo or repo in out.parents:
+        print("gate: --out must be outside this repository; reports name his clips and stay on his machine", file=sys.stderr)
+        return 2
+    config = gate.load_config(Path(args.gate_config))
+    audio = lambda items: [p for p in _files([Path(x) for x in items or []]) if media.kind_of(p) in ("audio", "video")]  # noqa: E731
+    real = gate.named(audio(args.real), media.samples16k)
+    verifier = speaker.Verifier([next(iter(audio(args.real)))], RUNTIME / "models")
+    if args.phrases:
+        result = gate.gate_phrases(real, gate.named(audio(args.phrases), media.samples16k),
+                                   gate.named(audio(args.clone), media.samples16k),
+                                   gate.named(audio(args.stock), media.samples16k), verifier.embed, config)
+        written = gate.write_reports(result, out)
+        print(f"gate --phrases: {result['verdict']} ({result['why']}). {result['role']}: {gate.WEAK_FACTOR}")
+        print(f"wrote {written[0]}")
+        return 0 if result["verdict"] == "separates" else 1
+    if not args.takes:
+        print("gate: name the clone takes with --takes (or use --phrases with --clone and --stock)", file=sys.stderr)
+        return 2
+    labels = gate.read_labels(Path(args.labels)) if args.labels else None
+    result = gate.gate_takes(real, gate.named(audio(args.takes), media.samples16k), verifier.embed, config, labels)
+    written = gate.write_reports(result, out)
+    summary = result["summary"]
+    print(f"gate: {summary['passed']} of {summary['takes']} takes pass; trusted: {summary['agreement']['trusted']} "
+          f"({summary['agreement']['why']}). Wrote {written[0]} and {len(written) - 1} take reports.")
+    return 0 if summary["passed"] == summary["takes"] else 1
+
+
 def _likeness(args) -> int:
     from . import face, likeness
 
@@ -481,6 +513,16 @@ def parser() -> argparse.ArgumentParser:
     ev = sub.add_parser("evaluate", help="score cloned clips against real ones (speaker similarity)")
     ev.add_argument("--real", nargs="+", required=True)
     ev.add_argument("--clone", nargs="+", required=True)
+    ga = sub.add_parser("gate", help="score clone takes against his real clips (identity and delivery), one report per take")
+    ga.add_argument("--real", nargs="+", required=True, help="his real reference clips (files or folders, at least three)")
+    ga.add_argument("--takes", nargs="*", help="the generated clone takes to gate (files or folders)")
+    ga.add_argument("--labels", help="his typed labels: JSON {take filename: pass|fail} or CSV take,label")
+    ga.add_argument("--phrases", nargs="*", help="V16: his real spoken phrases, scored against --clone and --stock")
+    ga.add_argument("--clone", nargs="*", help="--phrases: clone takes saying the phrases")
+    ga.add_argument("--stock", nargs="*", help="--phrases: stock voices")
+    ga.add_argument("--out", required=True, help="a folder outside this repository, on his machine")
+    ga.add_argument("--gate-config", default=str(Path(__file__).resolve().parents[1] / "config" / "gate.json"),
+                    help="thresholds (default: config/gate.json)")
     li = sub.add_parser("likeness", help="score generated stills or video against real Krish (face identity, drift, presence)")
     li.add_argument("--real", nargs="+", required=True, help="real photos or videos of Krish (files or folders, at least three)")
     li.add_argument("--clone", nargs="+", required=True, help="generated stills or videos to judge (files or folders)")
@@ -529,19 +571,19 @@ def parser() -> argparse.ArgumentParser:
 
 
 def main(argv: list[str] | None = None) -> int:
-    from . import panel, registry
+    from . import gate, panel, registry
 
     args = parser().parse_args(argv)
     if args.command == "registry" and args.file is None:
         args.file = str(registry.DEFAULT)
     handlers = {"export": _export, "twincheck": _twin, "doctor": _doctor, "sources": _sources, "script": _script,
-                "evaluate": _evaluate, "likeness": _likeness, "faceprofile": _faceprofile, "abpack": _abpack, "abscore": _abscore, "abpanel": _abpanel,
+                "evaluate": _evaluate, "gate": _gate, "likeness": _likeness, "faceprofile": _faceprofile, "abpack": _abpack, "abscore": _abscore, "abpanel": _abpanel,
                 "abrecord": _abrecord, "registry": _registry}
     try:
         if args.command in handlers:
             return handlers[args.command](args)
         return run(args, write_media=args.command == "harvest")
-    except (sources.NotApproved, panel.Refused, registry.RegistryError, FileExistsError) as refused:
+    except (sources.NotApproved, panel.Refused, registry.RegistryError, FileExistsError, gate.GateError) as refused:
         print(f"refused: {refused}")
         return 3
 

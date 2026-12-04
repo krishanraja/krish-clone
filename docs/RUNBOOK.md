@@ -104,8 +104,9 @@ clone twincheck "<recording>.mp4" --gallery "<library>\face\photos\*.jpg"
 ```powershell
 clone evaluate --real <5+ real clips> --clone <clone clips>
 clone likeness --real (Get-ChildItem "<library>\Photos\*.png").FullName --clone "<generated stills or video>"
+clone gate --real <20 clean clips> --takes <folder of clone takes> --labels <his labels.json> --out <runtime>\gate\<date>
 clone abpack --real <real clips> --clone <clone clips> --out <folder>
 clone abscore --key <folder>\KEY-do-not-share.json --answers answers.csv
 ```
 
-See `docs/EVALUATION.md`.
+See `docs/EVALUATION.md`, and `docs/GATE.md` for the take gate (home computer only; trusted only at 80% agreement with his labels).

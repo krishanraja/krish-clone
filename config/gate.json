@@ -1,0 +1,46 @@
+{
+  "format": "krish-clone.gate/1",
+  "note": "Thresholds for clone gate (docs/GATE.md). Every number the gate judges by lives here, never in code. Changing a bar is a commit that says why; the report records the sha256 of the block it ran with, so a bar moved after a run shows.",
+  "takes": {
+    "min_real_clips": 3,
+    "identity": {
+      "rule": "a take passes identity when its ECAPA similarity to the centroid of his real clips reaches the real floor (this percentile of real Krish against real Krish, leave one out) minus the margin",
+      "real_floor_percentile": 5,
+      "margin": 0.0
+    },
+    "delivery": {
+      "rule": "each measure must sit inside a band around the median of his real clips: half-width is the larger of relative x |median| and absolute",
+      "measures": {
+        "pitch_range_semitones": {"relative": 0.35, "absolute": 1.5},
+        "speaking_rate_peaks_per_s": {"relative": 0.25, "absolute": 0.5},
+        "pause_share": {"relative": 0.6, "absolute": 0.06},
+        "median_pause_s": {"relative": 0.6, "absolute": 0.12}
+      },
+      "frame_ms": 30,
+      "hop_ms": 10,
+      "voiced_below_peak_db": 35,
+      "silence_floor_db": -55,
+      "min_pause_s": 0.15,
+      "pitch_min_hz": 60,
+      "pitch_max_hz": 400,
+      "pitch_min_clarity": 0.5,
+      "peak_prominence_db": 3,
+      "peak_min_gap_s": 0.1
+    },
+    "agreement": {
+      "rule": "the gate is trusted only when its pass or fail agrees with Krish's own typed labels on at least this share of labelled takes, over at least min_labels takes",
+      "bar": 0.8,
+      "min_labels": 10
+    }
+  },
+  "phrases": {
+    "declared_on": "2026-12-04",
+    "rule": "declared before any run (V16). The threshold accepts real_accept_share of his real phrases; the voiceprint separates him from his clone only when no more than max_clone_accept_share of clone takes and max_stock_accept_share of stock voices clear it, with at least the minimum clips of each. Whatever it reads, the voiceprint is a weak factor only: an approved clone can say any word on demand, so an approval rests on the paired device and the read-back hash.",
+    "real_accept_share": 0.95,
+    "max_clone_accept_share": 0.05,
+    "max_stock_accept_share": 0.0,
+    "min_phrases": 20,
+    "min_clone": 5,
+    "min_stock": 3
+  }
+}
