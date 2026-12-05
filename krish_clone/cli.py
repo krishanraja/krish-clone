@@ -241,12 +241,38 @@ def _evaluate(args) -> int:
     return 0 if result["verdict"] == "pass" else 1
 
 
+def _takes(items) -> list[Path]:
+    """The clone takes `clone gate --takes` reads: audio and video files, folders searched, in one place so
+    `clone label-sheet` lists exactly the names the gate keys its verdicts by."""
+    return [p for p in _files([Path(x) for x in items or []]) if media.kind_of(p) in ("audio", "video")]
+
+
+def _inside_repo(path: Path) -> bool:
+    repo = Path(__file__).resolve().parents[1]
+    path = path.resolve()
+    return path == repo or repo in path.parents
+
+
+def _label_sheet(args) -> int:
+    from . import gate
+
+    out = Path(args.out).resolve()
+    if _inside_repo(out):
+        print("label-sheet: --out must be outside this repository; the sheet stays on his machine", file=sys.stderr)
+        return 2
+    paths = _takes(args.takes)
+    gate.named(paths, lambda p: None)  # two takes with one file name are refused, as the gate refuses them
+    written = gate.write_label_sheet([p.name for p in paths], out)
+    print(f"label-sheet: {len(paths)} takes listed in {written}. Type pass or fail in each label cell, then run "
+          f"clone gate with --labels {written}. A blank row is skipped and counted, never read as a label.")
+    return 0
+
+
 def _gate(args) -> int:
     from . import gate, speaker
 
     out = Path(args.out).resolve()
-    repo = Path(__file__).resolve().parents[1]
-    if out == repo or repo in out.parents:
+    if _inside_repo(out):
         print("gate: --out must be outside this repository; reports name his clips and stay on his machine", file=sys.stderr)
         return 2
     config = gate.load_config(Path(args.gate_config))
@@ -264,14 +290,15 @@ def _gate(args) -> int:
     if not args.takes:
         print("gate: name the clone takes with --takes (or use --phrases with --clone and --stock)", file=sys.stderr)
         return 2
-    labels = gate.read_labels(Path(args.labels)) if args.labels else None
-    take_paths = list(audio(args.takes))
+    labels, blank = gate.read_label_sheet(Path(args.labels)) if args.labels else (None, [])
+    take_paths = _takes(args.takes)
     result = gate.gate_takes(real, gate.named(take_paths, media.samples16k), verifier.embed, config, labels,
-                             gate.file_hashes(take_paths))
+                             gate.file_hashes(take_paths), blank)
     written = gate.write_reports(result, out)
     summary = result["summary"]
+    unlabelled = f" {len(blank)} rows of the label sheet were left blank and not counted." if blank else ""
     print(f"gate: {summary['passed']} of {summary['takes']} takes pass; trusted: {summary['agreement']['trusted']} "
-          f"({summary['agreement']['why']}). Wrote {written[0]} and {len(written) - 1} take reports.")
+          f"({summary['agreement']['why']}).{unlabelled} Wrote {written[0]} and {len(written) - 1} take reports.")
     return 0 if summary["passed"] == summary["takes"] else 1
 
 
@@ -525,6 +552,9 @@ def parser() -> argparse.ArgumentParser:
     ga.add_argument("--out", required=True, help="a folder outside this repository, on his machine")
     ga.add_argument("--gate-config", default=str(Path(__file__).resolve().parents[1] / "config" / "gate.json"),
                     help="thresholds (default: config/gate.json)")
+    ls = sub.add_parser("label-sheet", help="write the empty take,label sheet Krish fills for clone gate --labels")
+    ls.add_argument("--takes", nargs="+", required=True, help="the clone takes (files or folders), as given to clone gate")
+    ls.add_argument("--out", required=True, help="the CSV to write, outside this repository; never overwritten")
     li = sub.add_parser("likeness", help="score generated stills or video against real Krish (face identity, drift, presence)")
     li.add_argument("--real", nargs="+", required=True, help="real photos or videos of Krish (files or folders, at least three)")
     li.add_argument("--clone", nargs="+", required=True, help="generated stills or videos to judge (files or folders)")
@@ -579,7 +609,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "registry" and args.file is None:
         args.file = str(registry.DEFAULT)
     handlers = {"export": _export, "twincheck": _twin, "doctor": _doctor, "sources": _sources, "script": _script,
-                "evaluate": _evaluate, "gate": _gate, "likeness": _likeness, "faceprofile": _faceprofile, "abpack": _abpack, "abscore": _abscore, "abpanel": _abpanel,
+                "evaluate": _evaluate, "gate": _gate, "label-sheet": _label_sheet, "likeness": _likeness, "faceprofile": _faceprofile, "abpack": _abpack, "abscore": _abscore, "abpanel": _abpanel,
                 "abrecord": _abrecord, "registry": _registry}
     try:
         if args.command in handlers:

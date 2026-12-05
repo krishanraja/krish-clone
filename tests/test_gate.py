@@ -246,3 +246,91 @@ class CliTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class LabelSheetTest(unittest.TestCase):
+    """clone label-sheet writes the empty sheet Krish fills; discovery is by extension, so no audio is needed."""
+
+    def run_cli(self, argv):
+        with mock.patch("builtins.print"):
+            return cli.main(argv)
+
+    def make_takes(self, root):
+        takes = root / "takes"
+        (takes / "round6").mkdir(parents=True)
+        for name in ("r7-b.mp3", "r5-a.mp3", "notes.txt", "cover.png"):
+            (takes / name).write_bytes(b"x")
+        (takes / "round6" / "r6-c.wav").write_bytes(b"x")
+        (takes / "r6-clip.mp4").write_bytes(b"x")
+        return takes
+
+    def test_one_blank_row_per_take_sorted_with_the_names_the_gate_uses(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            takes = self.make_takes(root)
+            sheet = root / "labels" / "rounds-5-7.csv"
+            self.assertEqual(self.run_cli(["label-sheet", "--takes", str(takes), "--out", str(sheet)]), 0)
+            self.assertEqual(sheet.read_text(encoding="utf-8").splitlines(),
+                             ["take,label", "r5-a.mp3,", "r6-c.wav,", "r6-clip.mp4,", "r7-b.mp3,"])
+            self.assertEqual(sorted(p.name for p in cli._takes([str(takes)])),
+                             ["r5-a.mp3", "r6-c.wav", "r6-clip.mp4", "r7-b.mp3"])
+
+    def test_the_unfilled_sheet_reads_as_no_labels_and_every_row_blank(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            sheet = root / "s.csv"
+            self.run_cli(["label-sheet", "--takes", str(self.make_takes(root)), "--out", str(sheet)])
+            labels, blank = gate.read_label_sheet(sheet)
+            self.assertEqual(labels, {})
+            self.assertEqual(blank, ["r5-a.mp3", "r6-c.wav", "r6-clip.mp4", "r7-b.mp3"])
+
+    def test_a_partly_filled_sheet_reads_its_labels_and_counts_the_blanks(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            sheet = root / "s.csv"
+            self.run_cli(["label-sheet", "--takes", str(self.make_takes(root)), "--out", str(sheet)])
+            filled = sheet.read_text(encoding="utf-8").replace("r5-a.mp3,", "r5-a.mp3,pass") \
+                .replace("r7-b.mp3,", "r7-b.mp3, Fail ")
+            sheet.write_text("﻿" + filled, encoding="utf-8")  # Excel's CSV UTF-8 adds a byte order mark
+            labels, blank = gate.read_label_sheet(sheet)
+            self.assertEqual(labels, {"r5-a.mp3": "pass", "r7-b.mp3": "fail"})
+            self.assertEqual(blank, ["r6-c.wav", "r6-clip.mp4"])
+            self.assertEqual(gate.read_labels(sheet), labels)
+            result = gate.gate_takes(real_clips(), {"r5-a.mp3": voice(seed=9)}, embed, gate.load_config(),
+                                     labels, blank=blank)
+            self.assertEqual(result["summary"]["agreement"]["left_blank"], 2)
+            self.assertEqual(result["summary"]["agreement"]["left_blank_takes"], ["r6-c.wav", "r6-clip.mp4"])
+            self.assertEqual(result["summary"]["agreement"]["labelled_and_scored"], 1)
+
+    def test_never_overwrites_and_refuses_the_repository_and_an_empty_folder(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            takes = self.make_takes(root)
+            sheet = root / "s.csv"
+            sheet.write_text("take,label\nr5-a.mp3,pass\n", encoding="utf-8")
+            self.assertEqual(self.run_cli(["label-sheet", "--takes", str(takes), "--out", str(sheet)]), 3)
+            self.assertEqual(sheet.read_text(encoding="utf-8"), "take,label\nr5-a.mp3,pass\n")
+            repo = Path(cli.__file__).resolve().parents[1]
+            self.assertEqual(self.run_cli(["label-sheet", "--takes", str(takes), "--out", str(repo / "l.csv")]), 2)
+            self.assertFalse((repo / "l.csv").exists())
+            (root / "empty").mkdir()
+            self.assertEqual(self.run_cli(["label-sheet", "--takes", str(root / "empty"),
+                                           "--out", str(root / "e.csv")]), 3)
+            self.assertFalse((root / "e.csv").exists())
+
+    def test_two_takes_with_one_file_name_are_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for folder in ("a", "b"):
+                (root / folder).mkdir()
+                (root / folder / "take.mp3").write_bytes(b"x")
+            self.assertEqual(self.run_cli(["label-sheet", "--takes", str(root / "a"), str(root / "b"),
+                                           "--out", str(root / "s.csv")]), 3)
+            self.assertFalse((root / "s.csv").exists())
+
+    def test_a_filled_label_with_no_take_name_is_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            sheet = Path(tmp) / "s.csv"
+            sheet.write_text("take,label\n,pass\n", encoding="utf-8")
+            with self.assertRaises(gate.GateError):
+                gate.read_label_sheet(sheet)

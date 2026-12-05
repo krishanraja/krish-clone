@@ -104,9 +104,33 @@ clone twincheck "<recording>.mp4" --gallery "<library>\face\photos\*.jpg"
 ```powershell
 clone evaluate --real <5+ real clips> --clone <clone clips>
 clone likeness --real (Get-ChildItem "<library>\Photos\*.png").FullName --clone "<generated stills or video>"
-clone gate --real <20 clean clips> --takes <folder of clone takes> --labels <his labels.json> --out <runtime>\gate\<date>
+clone label-sheet --takes <folder of clone takes> --out <runtime>\gate\labels.csv
+clone gate --real <20 clean clips> --takes <folder of clone takes> --labels <runtime>\gate\labels.csv --out <runtime>\gate\<date>
 clone abpack --real <real clips> --clone <clone clips> --out <folder>
 clone abscore --key <folder>\KEY-do-not-share.json --answers answers.csv
 ```
 
 See `docs/EVALUATION.md`, and `docs/GATE.md` for the take gate (home computer only; trusted only at 80% agreement with his labels).
+
+## Labelling takes (Krish, about 5 minutes)
+
+Krish ruled on 2026-12-04 that he labels about 16 clone takes so the gate can be trusted. This is all of it (`docs/GATE.md` has the same steps beside the gate's rules). It runs on his home computer, in PowerShell, where the takes and his real clips live.
+
+1. **Download the takes.** In ElevenLabs, open the speech history and download the takes from rounds 5 to 7 of the Krish v2 voiceover (`docs/GENERATORS.md`, the round log) into one folder, for example `$env:LOCALAPPDATA\makeyourmindup\krish-clone\gate\takes-rounds-5-7`. Downloading a take already made spends no credits. Making a new take is a generation, which spends credits and waits for his yes.
+2. **Make the sheet.**
+   ```powershell
+   $clone = "$env:LOCALAPPDATA\makeyourmindup\krish-clone\venv\Scripts\clone.exe"
+   $gate  = "$env:LOCALAPPDATA\makeyourmindup\krish-clone\gate"
+   & $clone label-sheet --takes "$gate\takes-rounds-5-7" --out "$gate\labels-rounds-5-7.csv"
+   ```
+   It writes a CSV with the header `take,label` and one row per take, sorted by file name, label empty. The names are exactly the ones `clone gate --takes` keys its verdicts by (the same audio and video files, folders searched). It never overwrites a sheet already there, and it refuses two takes with one file name.
+3. **Listen and type.** Open the sheet (Excel or Notepad), play each take, and type `pass` or `fail` in its label cell. Save it as CSV. A row left blank is skipped and counted in the report as not labelled, never read as a label; any word other than pass or fail is refused.
+4. **Run the gate.**
+   ```powershell
+   & $clone gate --real (Get-ChildItem "<library>\voice\clean\*.wav" | Select-Object -First 20).FullName `
+     --takes "$gate\takes-rounds-5-7" --labels "$gate\labels-rounds-5-7.csv" --out "$gate\$(Get-Date -Format yyyy-MM-dd)"
+   ```
+   `--out` must be a folder outside this repository. The summary's `agreement.trusted` turns true at 80% agreement with his labels over 10 or more labelled takes; `left_blank` says how many rows he left empty.
+5. **Then:** wire the gate in front of his ear only if `trusted` is true. If it is not, read which takes disagreed (`gate_pass_krish_fail`, `gate_fail_krish_pass`) before moving any bar in `config/gate.json`.
+
+The labels file holds only take file names and pass or fail, nothing private, but it stays on his machine and out of this repository anyway (both commands refuse an `--out` inside it).
