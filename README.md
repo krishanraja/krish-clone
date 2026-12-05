@@ -64,6 +64,6 @@ Details: `docs/RUNBOOK.md`.
 python -m unittest discover -s tests -t . -v
 ```
 
-With the CI extras installed (content-watcher, numpy, OpenCV and onnxruntime, as `.github/workflows/tests.yml` does), 89 tests run (67 before the take gate of 2026-12-04 added 16, and the label sheet of 2026-12-05 added 6), with 1 skipped when insightface is not installed. The gate's tests use synthetic numpy voices and a stand-in for the speaker model. Without those extras 8 test modules cannot import, so a bare checkout is not a test run.
+With the CI extras installed (content-watcher, numpy, OpenCV and onnxruntime, as `.github/workflows/tests.yml` does), 90 tests run (67 before the take gate of 2026-12-04, 84 after it, and the label sheet of 2026-12-05 added 6), with 1 skipped when insightface is not installed. The gate's tests use synthetic numpy voices and a stand-in for the speaker model. Without those extras 8 test modules cannot import, so a bare checkout is not a test run.
 
 Generated tones, noise and stub images only; no face or voice of Krish's enters this repository (it is public, and CI refuses media files).
