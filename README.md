@@ -27,6 +27,7 @@ Three roles, and what each frees Krish to do:
 | `clone twincheck VIDEO --gallery PHOTOS` | Pre-flight for a HeyGen Digital Twin take: ready or reshoot, with reasons. |
 | `clone evaluate --real ... --clone ...` | Speaker similarity of a clone against Krish's own spread. |
 | `clone gate --real ... --takes ... [--labels L]` | The take gate: each clone take scored for identity and delivery (pitch range, speaking rate, pauses) against his real clips, one JSON report per take, and agreement with his own pass or fail labels; trusted only at 80% (`docs/GATE.md`). |
+| `clone label-sheet --takes ... --out FILE.csv` | The empty `take,label` sheet Krish fills with pass or fail for `clone gate --labels`: one row per take, the names the gate uses, never overwritten (`docs/GATE.md`, "Labelling takes"). |
 | `clone gate --real ... --phrases ... --clone ... --stock ...` | Whether his voiceprint separates him from his clone and stock voices, against a bar declared before any run; a weak factor only. |
 | `clone likeness --real ... --clone ...` | Face identity of generated stills or video against Krish's own spread: fidelity, drift within a clip, the face staying in shot. Any generator, judged the same way, uploading nothing. |
 | `clone faceprofile PHOTOS --out DIR` | Everything measurable about his face across his own photos: landmark geometry, colour, expression and how each varies. Writes only outside this repository. |
@@ -63,6 +64,6 @@ Details: `docs/RUNBOOK.md`.
 python -m unittest discover -s tests -t . -v
 ```
 
-With the CI extras installed (content-watcher, numpy, OpenCV and onnxruntime, as `.github/workflows/tests.yml` does), 83 tests run (67 before the take gate of 2026-12-04 added 16), with 1 skipped when insightface is not installed. The gate's tests use synthetic numpy voices and a stand-in for the speaker model. Without those extras 8 test modules cannot import, so a bare checkout is not a test run.
+With the CI extras installed (content-watcher, numpy, OpenCV and onnxruntime, as `.github/workflows/tests.yml` does), 89 tests run (67 before the take gate of 2026-12-04 added 16, and the label sheet of 2026-12-05 added 6), with 1 skipped when insightface is not installed. The gate's tests use synthetic numpy voices and a stand-in for the speaker model. Without those extras 8 test modules cannot import, so a bare checkout is not a test run.
 
 Generated tones, noise and stub images only; no face or voice of Krish's enters this repository (it is public, and CI refuses media files).

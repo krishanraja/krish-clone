@@ -185,26 +185,66 @@ def judge_take(name: str, samples, ref: dict, embed: Callable, config: dict) -> 
 
 # Krish's labels and the gate's agreement with them.
 
-def read_labels(path: Path) -> dict[str, str]:
-    """Krish's typed labels: a JSON object {take filename: "pass" | "fail"} or a CSV with columns take,label."""
+def read_label_sheet(path: Path) -> tuple[dict[str, str], list[str]]:
+    """Krish's typed labels and the takes he left blank.
+
+    A JSON object {take filename: "pass" | "fail"} or a CSV with columns take,label (the sheet
+    `clone label-sheet` writes). A blank label is a take not labelled yet, never a label: it is skipped and
+    returned in the second list so the report can count it. Any other word is refused.
+    """
     path = Path(path)
     if not path.exists():
         raise GateError(f"no label file at {path}")
     if path.suffix.lower() == ".json":
-        raw = json.loads(path.read_text(encoding="utf-8"))
+        raw = json.loads(path.read_text(encoding="utf-8-sig"))
         if not isinstance(raw, dict):
             raise GateError("a JSON label file is one object: take filename to pass or fail")
         pairs = raw.items()
     else:
-        with path.open(newline="", encoding="utf-8") as handle:
-            pairs = [(row.get("take", ""), row.get("label", "")) for row in csv.DictReader(handle)]
-    labels = {}
+        # utf-8-sig: Excel's "CSV UTF-8" adds a byte order mark, which would otherwise hide the take column.
+        with path.open(newline="", encoding="utf-8-sig") as handle:
+            pairs = [(row.get("take") or "", row.get("label") or "") for row in csv.DictReader(handle)]
+    labels: dict[str, str] = {}
+    blank: list[str] = []
     for take, label in pairs:
-        word = str(label).strip().lower()
+        name = Path(str(take).strip()).name
+        word = "" if label is None else str(label).strip().lower()
+        if not word:
+            if name:
+                blank.append(name)
+            continue
         if word not in ("pass", "fail"):
             raise GateError(f"label for {take!r} is {label!r}; only pass or fail")
-        labels[Path(str(take).strip()).name] = word
-    return labels
+        if not name:
+            raise GateError(f"a label {label!r} has no take file name beside it")
+        labels[name] = word
+    return labels, sorted(blank)
+
+
+def read_labels(path: Path) -> dict[str, str]:
+    """Krish's typed labels only, blank rows skipped (`read_label_sheet` also says which were blank)."""
+    return read_label_sheet(path)[0]
+
+
+def write_label_sheet(names: Iterable[str], out: Path) -> Path:
+    """The empty sheet Krish fills: header take,label, one row per take file name, sorted, label blank.
+
+    The names are the ones `clone gate --takes` keys its verdicts by, so a filled sheet is exactly what
+    `read_label_sheet` reads. Never overwrites a file already there.
+    """
+    out = Path(out)
+    if out.exists():
+        raise FileExistsError(f"{out} already exists; choose a new --out or finish labelling that one")
+    names = sorted(names)
+    if not names:
+        raise GateError("no audio or video takes found to label")
+    out.parent.mkdir(parents=True, exist_ok=True)
+    with out.open("x", newline="", encoding="utf-8") as handle:
+        writer = csv.writer(handle)
+        writer.writerow(["take", "label"])
+        for name in names:
+            writer.writerow([name, ""])
+    return out
 
 
 def agreement(verdicts: dict[str, str], labels: dict[str, str], config: dict) -> dict:
@@ -236,11 +276,13 @@ def agreement(verdicts: dict[str, str], labels: dict[str, str], config: dict) ->
 
 
 def gate_takes(real: dict[str, object], takes: dict[str, object], embed: Callable, config: dict,
-               labels: dict[str, str] | None = None, hashes: dict[str, str] | None = None) -> dict:
+               labels: dict[str, str] | None = None, hashes: dict[str, str] | None = None,
+               blank: list[str] | None = None) -> dict:
     """Score every take and, with labels, how far the gate agrees with Krish. Returns the summary and per-take reports.
 
     hashes maps each take's file name to the sha256 of its bytes. content-engine matches a take by those bytes,
     never by its name, so every report that should block or clear a take in ve carries them.
+    blank names the takes his label sheet left blank; they are not labels, and the agreement counts them.
     """
     ref = reference(real, embed, config)
     reports = []
@@ -265,6 +307,8 @@ def gate_takes(real: dict[str, object], takes: dict[str, object], embed: Callabl
     }
     if labels is not None:
         summary["agreement"] = agreement(summary["verdicts"], labels, config)
+        summary["agreement"]["left_blank"] = len(blank or [])
+        summary["agreement"]["left_blank_takes"] = sorted(blank or [])
     else:
         summary["agreement"] = {"trusted": False, "why": "no --labels given; the gate is not trusted until it agrees "
                                 f"with Krish's own labels on at least {config['takes']['agreement']['bar']:.0%} of takes"}
