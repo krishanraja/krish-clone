@@ -42,7 +42,7 @@ config/sources.json ──> sources gate ──> measure (cached) ──> who is
 
 krish-clone follows the shared Make Your Mind Up layout (`config/studio.json`, read through content-watcher's `layout`, with content-engine's copy winning when it sits beside this clone):
 
-- the clone: `local_roots.repos` with `{repo}` = `krish-clone`, i.e. `C:\Users\krish\dev\makeyourmindup\krish-clone`, beside content-engine, content-watcher and the rest;
+- the clone: `local_roots.repos` with `{repo}` = `krish-clone`, i.e. `C:\Users\krish\dev\krish-clone`, beside content-engine, content-watcher and the rest;
 - the runtime: `local_roots.runtime` + `krish-clone`, i.e. `%LOCALAPPDATA%\makeyourmindup\krish-clone\`, holding `venv/`, `models/` (buffalo_l, ECAPA), `cache/` (measures per file) and `masters/` (48 kHz mono masters segments are cut from). `KRISH_CLONE_HOME` overrides it.
 
 The library itself lives in the synced Drive folder.
