@@ -1,7 +1,7 @@
 ---
 repo: krishanraja/krish-clone
 product: krish-clone (voice and likeness training library)
-as_of: 2026-12-05
+as_of: 2026-12-06
 head: 507670c
 lifecycle: building
 production_url: none (runs on Krish's own machines)
@@ -18,10 +18,11 @@ steward: https://github.com/krishanraja/ai-harness/blob/main/docs/steward/RUNBOO
 
 The engine that builds Krish's voice and likeness training library from his own recordings and photos, on his own machine, exports it in each platform's format and judges the clones that come back. See `README.md`; the reasoning is in `docs/STRATEGY.md`.
 
-## Where it is right now (as of 2026-12-05)
+## Where it is right now (as of 2026-12-06)
 
 <!-- north-star-state {"week_of":"2026-11-30","week_target":null,"current":null,"current_as_of":null,"current_source":null,"urgency":4,"urgency_reason":"not measured yet; ladder pending its first reading"} --> **North Star number: U4, not measured.** Share of people who know Krish who cannot tell the generated clip from the real one: not measured yet, on the way to 90% by 22 February 2027. Measuring it comes first.
 
+- C:\Users\krish\dev was flattened to dev\<repo> (mirrors GitHub; worktrees in <repo>\.wt, non-repo material in dev\_workspace, tools in dev\_vendor); this repo's live paths, config roots and the tests that pin them now point there. (2026-12-06)
 - `clone label-sheet --takes <folder> --out <file.csv>` writes the empty `take,label` sheet Krish fills for `clone gate --labels`: one row per take, the same file discovery and names as `clone gate --takes`, sorted, never overwritten, refused inside this repository. The label loader now skips a blank label (counted as `left_blank` in the gate summary, never read as a label) and reads a CSV Excel saved with a byte order mark. docs/GATE.md and docs/RUNBOOK.md carry the numbered "Labelling takes (Krish, about 5 minutes)" steps; README lists the command. 6 new tests on synthetic file names. No ElevenLabs or HeyGen call, no upload, no spend, no media committed (Ruling, Krish, 2026-12-04: he labels clone takes to calibrate the gate). (2026-12-05)
 - each clone gate take report now carries `file` and `sha256`, so content-engine's ve refuses a take the gate failed, matched by its bytes. (2026-12-04)
 - `clone gate` is built and tested on synthetic numpy voices only. It scores each clone take against Krish's real clips for identity (ECAPA, the `clone evaluate` rule) and delivery (pitch range, speaking rate, pause rhythm), writes one JSON report per take and a summary, and with `--labels` (his typed pass or fail per take) reports how often it agrees with him; it is trusted only at 80% agreement over at least 10 labelled takes. `clone gate --phrases` measures whether his voiceprint separates him from his clone and stock voices, against a pass bar declared in `config/gate.json` on 2026-12-04 before any run, and always reports the voiceprint as a weak factor only. Every threshold is in `config/gate.json`. 83 tests with the CI extras (16 new). Docs: `docs/GATE.md`, README, STRATEGY, ARCHITECTURE, RUNBOOK, EVALUATION. No ElevenLabs or HeyGen call, no upload, no spend, no media committed (Ruling, Krish, 2026-12-04: do all of the voice-fleet work and merge everything to main with updated docs). (2026-12-04)
@@ -66,7 +67,7 @@ The engine that builds Krish's voice and likeness training library from his own 
 
 ## What is next and what is waiting on Krish
 
-- Next (2026-12-05): Krish downloads the round 5 to 7 takes from ElevenLabs history, runs `clone label-sheet`, types pass or fail in each row and runs `clone gate --labels` on his home computer.
+- Next (2026-12-06): none for this repo; KrishRepoHygiene (every 2h) keeps the clone current and registered in Codex and Claude.
 **Next action: the free local evaluation, on a home computer.** It reads face and voice media, so it runs only on Krish's machine; a cloud session never touches those files. The exact commands are in `docs/RUNBOOK.md`, "Next: the free local evaluation":
 
 1. Install or update, then `clone doctor`.
@@ -80,4 +81,4 @@ Spend stays behind Krish's yes, asked for when it happens: the ElevenLabs Profes
 
 Also Krish's: the North Star.
 
-- North Star check (2026-12-05): holds.
+- North Star check (2026-12-06): holds.
