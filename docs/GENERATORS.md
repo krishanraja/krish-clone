@@ -83,6 +83,33 @@ Everything below happened in one content-engine session (session_01JRhKytFcFVtUW
 
 Still open: the Professional Voice Clone from clean, animated recordings of him (`docs/STRATEGY.md`) remains the longer-run route.
 
+### Blind listen, 2026-12-07: none of the Krish v2 takes is him
+
+Krish listened to 16 Krish v2 takes from ElevenLabs flow `lyaAZ5OQj8bp08tbDKPJ` (the opening pair from 17 Nov, round 6's twelve paragraph takes and round 7's two Robust takes) on a private page, in a shuffled order with nothing to say which take was which, and marked each one. All 16 came back "doesn't sound like me", including the opening take he approved on 17 November. His words: "finished the clips 12 sounds most like me but none really do".
+
+| Take | Generation | Line | His verdict |
+|---|---|---|---|
+| take01 | `S0pJvTUTPPvhEIuDJXEN` | opening ('You can't sack an AI') | doesn't sound like me |
+| take02 | `zqb21EXdvGqDbB6XQ8jo` | opening, the take approved on 17 Nov | doesn't sound like me |
+| take03 | `nNE8Gh7u93mKcawFnFUy` | P2 'They just shrug' | doesn't sound like me |
+| take04 | `3XrDkRsEG0MQ8gMiDr9i` | P2 'They just shrug' | doesn't sound like me |
+| take05 | `xpqRXieVkcRBeTtY7SVA` | P3 'When a car crashes' | doesn't sound like me |
+| take06 | `91P6hirrfoQxIkdsXP8J` | P3 'When a car crashes' | doesn't sound like me |
+| take07 | `8G0ilAj0qxzCyFy1d0qH` | P4 'And bosses already get this' | doesn't sound like me |
+| take08 | `uBVZoakXq4NK6NjHbfTZ` | P4 'And bosses already get this' | doesn't sound like me |
+| take09 | `LtZuoDMil7LKR6wNFgVI` | P5 'So here's what I reckon' | doesn't sound like me |
+| take10 | `iFqFudXXmD3jgBU14Z8V` | P5 'So here's what I reckon' | doesn't sound like me |
+| take11 | `27FfK3vbNp2OBgFcLfxF` | P6 'Now, three habits' | doesn't sound like me |
+| take12 | `rJ45Jbgcv2gYUPq6Tyjh` | P6 'Now, three habits' (his nearest) | doesn't sound like me |
+| take13 | `bTARFbolFornO21ympBY` | P7 'So tomorrow' | doesn't sound like me |
+| take14 | `Y4iihJcgejUIBqBUoH7b` | P7 'So tomorrow' | doesn't sound like me |
+| take15 | `4u2mPcJMpsIWmBXClYxR` | P3, round 7, Robust stability | doesn't sound like me |
+| take16 | `9ACJgWbh1vzg9M5bhB0q` | P3, round 7, Robust stability | doesn't sound like me |
+
+The labels are in `docs/labels/2026-12-07-rounds-5-7.csv`. Downloading the takes spent no credits.
+
+What it means: a voice designed from a description (Krish Remix, and its remix Krish v2) does not sound like him when he hears it blind, whatever the settings. The fixes listed above can only tune a voice that is not his. The route is the Professional Voice Clone trained on his own clean recordings (`docs/STRATEGY.md`, step 4; the reading script is `docs/CAPTURE.md`). Its cost is quoted and waits for his yes before it runs.
+
 ## His likeness in stills: closing the last 10% (2026-11-17)
 
 Krish, on six generated headshots for face-led covers: "they all look 90% there but need surgical 10%. can you involve the krish-clone repo to encode how we close the final 10% gap?" This section is that encoding, built the way the voice work above was: measure first, change one thing at a time, and record every round so a later session repairs it surgically.

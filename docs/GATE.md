@@ -38,6 +38,8 @@ The gate is only to be trusted when it agrees with Krish's own ear. He listens t
 
 or a CSV with the columns `take,label`, which `clone label-sheet` writes for him (below). A blank label is a take not labelled yet: it is skipped and counted as `left_blank`, never read as a label. With `--labels`, the summary reports how many labelled takes were scored, the share where the gate agreed with him, the takes it passed that he failed and the ones it failed that he passed, and `trusted`: true only at or over the bar, 80% agreement (`takes.agreement.bar`), over at least 10 labelled takes (`min_labels`). Without labels, `trusted` is false and the report says why. The labels are his typed words; nobody fills them in for him.
 
+The first labelled set is `docs/labels/2026-12-07-rounds-5-7.csv`: 16 Krish v2 takes, all failed by him (`docs/GENERATORS.md`, "Blind listen, 2026-12-07"). A gate that failed everything would agree with it 100%, so this set can show the gate refuses takes he refuses, but not that it passes one he would pass. A trusted gate still needs labelled takes he passes, which the Professional Voice Clone should give.
+
 Until a run on his labels says `trusted: true`, a gate verdict is advice, and every take still reaches him.
 
 ### Labelling takes (Krish, about 5 minutes)
