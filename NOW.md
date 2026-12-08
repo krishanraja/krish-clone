@@ -1,7 +1,7 @@
 ---
 repo: krishanraja/krish-clone
 product: krish-clone (voice and likeness training library)
-as_of: 2026-12-06
+as_of: 2026-12-07
 head: 507670c
 lifecycle: building
 production_url: none (runs on Krish's own machines)
@@ -18,10 +18,11 @@ steward: https://github.com/krishanraja/ai-harness/blob/main/docs/steward/RUNBOO
 
 The engine that builds Krish's voice and likeness training library from his own recordings and photos, on his own machine, exports it in each platform's format and judges the clones that come back. See `README.md`; the reasoning is in `docs/STRATEGY.md`.
 
-## Where it is right now (as of 2026-12-06)
+## Where it is right now (as of 2026-12-07)
 
 <!-- north-star-state {"week_of":"2026-11-30","week_target":null,"current":null,"current_as_of":null,"current_source":null,"urgency":4,"urgency_reason":"not measured yet; ladder pending its first reading"} --> **North Star number: U4, not measured.** Share of people who know Krish who cannot tell the generated clip from the real one: not measured yet, on the way to 90% by 22 February 2027. Measuring it comes first.
 
+- Krish listened blind to 16 Krish v2 takes and marked all 16 "doesn't sound like me", the 17 November approved take included; take 12 was his nearest. Recorded in docs/GENERATORS.md with the labels in docs/labels/2026-12-07-rounds-5-7.csv; GATE.md and REGISTRY.md note what it means. The designed voice route is closed; the Professional Voice Clone from his own recordings is next. (2026-12-07)
 - C:\Users\krish\dev was flattened to dev\<repo> (mirrors GitHub; worktrees in <repo>\.wt, non-repo material in dev\_workspace, tools in dev\_vendor); this repo's live paths, config roots and the tests that pin them now point there. (2026-12-06)
 - `clone label-sheet --takes <folder> --out <file.csv>` writes the empty `take,label` sheet Krish fills for `clone gate --labels`: one row per take, the same file discovery and names as `clone gate --takes`, sorted, never overwritten, refused inside this repository. The label loader now skips a blank label (counted as `left_blank` in the gate summary, never read as a label) and reads a CSV Excel saved with a byte order mark. docs/GATE.md and docs/RUNBOOK.md carry the numbered "Labelling takes (Krish, about 5 minutes)" steps; README lists the command. 6 new tests on synthetic file names. No ElevenLabs or HeyGen call, no upload, no spend, no media committed (Ruling, Krish, 2026-12-04: he labels clone takes to calibrate the gate). (2026-12-05)
 - each clone gate take report now carries `file` and `sha256`, so content-engine's ve refuses a take the gate failed, matched by its bytes. (2026-12-04)
@@ -67,7 +68,7 @@ The engine that builds Krish's voice and likeness training library from his own 
 
 ## What is next and what is waiting on Krish
 
-- Next (2026-12-06): none for this repo; KrishRepoHygiene (every 2h) keeps the clone current and registered in Codex and Claude.
+- Next (2026-12-07): Krish records the reading session in docs/CAPTURE.md (about 30 minutes), then approves the Professional Voice Clone cost before it runs.
 **Next action: the free local evaluation, on a home computer.** It reads face and voice media, so it runs only on Krish's machine; a cloud session never touches those files. The exact commands are in `docs/RUNBOOK.md`, "Next: the free local evaluation":
 
 1. Install or update, then `clone doctor`.
@@ -81,4 +82,4 @@ Spend stays behind Krish's yes, asked for when it happens: the ElevenLabs Profes
 
 Also Krish's: the North Star.
 
-- North Star check (2026-12-06): holds.
+- North Star check (2026-12-07): holds.
