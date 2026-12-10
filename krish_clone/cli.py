@@ -215,10 +215,47 @@ def _script(args) -> int:
     paths = [p for p in _files_text([Path(p) for p in args.paths])]
     _check_scope(paths, args.source, args.sample, Path(args.config))
     built = script.build(paths, minutes=args.minutes, wpm=args.wpm)
+    # The words he will read pass krish-voice's kill list, read live at one pinned ai-harness commit (live/krish-voice.json).
+    from . import voicerules
+    try:
+        rev, kl_sha, kill_list = voicerules.load_kill_list()
+    except voicerules.VoiceUnavailable as failed:
+        print(f"STOP: {failed}. The reading script is not written: a failed read of krish-voice stops the run.")
+        return 2
+    checked = voicerules.check_script(built.markdown, kill_list)
     Path(args.out).write_text(built.markdown, encoding="utf-8")
+    report = Path(str(args.out) + ".voice.json")
+    report.write_text(json.dumps({
+        "ai_harness": rev, "kill_list": voicerules.KILL_LIST, "kill_list_sha256": kl_sha,
+        "script_sha256": voicerules.sha256_text(built.markdown), "applied": checked.applied,
+        "not_applied": checked.not_applied, "hits": [h.__dict__ for h in checked.hits],
+    }, indent=2) + "\n", encoding="utf-8")
     print(f"reading script: {args.out} ({built.words} words, about {built.minutes:.0f} min at {args.wpm} wpm, "
           f"{len(built.sources)} source files)")
+    print(f"krish-voice kill list at ai-harness {rev[:7]}: {len(checked.hits)} hit(s); report {report}")
+    for h in checked.hits:
+        print(f"  line {h.line:5}  {h.rule:16} {h.match!r}: {h.message}")
+    if checked.not_applied:
+        print(f"  not applied here (check_voice applies them): {', '.join(checked.not_applied)}")
     return 0
+
+
+def _speech(args) -> int:
+    """A registered synthetic voice speaks only text whose check_voice pass is bound to it by sha256."""
+    from . import voicerules
+
+    text = Path(args.text).read_text(encoding="utf-8")
+    try:
+        receipt = json.loads(Path(args.receipt).read_text(encoding="utf-8")) if args.receipt else None
+    except (OSError, ValueError):
+        receipt = None
+    state, reasons = voicerules.speech_problems(text, receipt)
+    print(f"{state}: text sha256 {voicerules.sha256_text(text)}")
+    for r in reasons:
+        print(f"  {r}")
+    if state != "pass":
+        print("A synthetic voice of Krish does not say these words until check_voice passes on exactly them.")
+    return {"pass": 0, "failed": 1}.get(state, 2)
 
 
 def _files_text(paths: list[Path]) -> list[Path]:
@@ -530,6 +567,10 @@ def parser() -> argparse.ArgumentParser:
     sc.add_argument("--sample", action="store_true")
     sc.add_argument("--minutes", type=float, default=75)
     sc.add_argument("--wpm", type=float, default=150)
+    sp = sub.add_parser("speech", help="check that a synthetic voice may say a text: its check_voice pass, bound by sha256")
+    sp.add_argument("action", choices=["check"])
+    sp.add_argument("--text", required=True, help="the exact words the voice would say")
+    sp.add_argument("--receipt", help='{"channel", "chunks": [{"sha256", "result"}]} written by the session that ran check_voice')
     ex = sub.add_parser("export", help="build ElevenLabs PVC upload files from the library (uploads nothing)")
     ex.add_argument("target", choices=["elevenlabs"])
     ex.add_argument("--library", required=True)
@@ -608,7 +649,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser().parse_args(argv)
     if args.command == "registry" and args.file is None:
         args.file = str(registry.DEFAULT)
-    handlers = {"export": _export, "twincheck": _twin, "doctor": _doctor, "sources": _sources, "script": _script,
+    handlers = {"speech": _speech, "export": _export, "twincheck": _twin, "doctor": _doctor, "sources": _sources, "script": _script,
                 "evaluate": _evaluate, "gate": _gate, "label-sheet": _label_sheet, "likeness": _likeness, "faceprofile": _faceprofile, "abpack": _abpack, "abscore": _abscore, "abpanel": _abpanel,
                 "abrecord": _abrecord, "registry": _registry}
     try:

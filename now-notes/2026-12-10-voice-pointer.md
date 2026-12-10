@@ -1,0 +1,3 @@
+Status: krish-clone points to ai-harness krish-voice through live/krish-voice.json; clone script reads the kill list live at one pinned commit, reports every hit in a .voice.json beside the script and stops (exit 2, no script written) when it cannot read it; clone speech check lets a registered synthetic voice say only text whose check_voice pass is bound to it by sha256, and the registry's new speech field says so; the take gate's delivery targets record that voice-profile.md gives no acoustic delivery numbers to cite.
+Next: before the next ElevenLabs or HeyGen generation in his voice, the session runs check_voice on the exact words, writes the receipt and runs clone speech check, with Krish's yes for the call itself.
+North Star check (2026-12-10): holds.

@@ -16,6 +16,7 @@ This repository builds the training library for Krish's voice clone (ElevenLabs)
 - Never overwrite or delete library files; the library is content-addressed and idempotent.
 - No em dashes anywhere, code comments included.
 - This repository is public. Only code and documentation are committed; the library, reading script, exports and caches stay on Krish's machines and Drive.
+- His voice lives in ai-harness `krish-voice`; this repository keeps a pointer to it (`live/krish-voice.json`), never its rules (Ruling, Krish, 2026-12-10: his voice lives in ai-harness krish-voice; every place that writes or speaks in his name points there at the right moment, krish-clone and ghostwriter above all). `clone script` reads the kill list live at one pinned ai-harness commit, reports every hit beside the script and stops when it cannot read it. A registered synthetic voice says only text whose `check_voice` pass is bound to it by sha256 (`clone speech check`; docs/REGISTRY.md, "What a registered voice may say").
 
 Run tests with:
 

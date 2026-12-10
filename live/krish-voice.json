@@ -1,0 +1,19 @@
+{
+  "id": "krish-voice",
+  "owner_repo": "krishanraja/ai-harness",
+  "kind": "skill",
+  "ref": "main",
+  "targets": [
+    {"path": "skills/krish-voice/SKILL.md", "purpose": "Who reads krish-voice and when, and the rules for any words in Krish's name."},
+    {"path": "skills/krish-voice/references/kill-list.json", "purpose": "The one machine-readable kill list: clone script checks the reading script against it, and check_voice applies it."},
+    {"path": "skills/krish-voice/references/voice-profile.md", "purpose": "How he writes and talks, including the spoken script register the take gate's delivery notes cite."}
+  ],
+  "read_with": "Each run resolves ai-harness main to one commit and reads every target at that commit (krish_clone/voicerules.py): the GitHub API and raw files, or a local checkout named by KRISH_CLONE_AI_HARNESS. The commit is recorded beside what the run made. A failed read stops the run; never act from memory or an older copy.",
+  "moments": [
+    "Before the voice session's reading script is built: clone script reads the kill list at the pinned commit and reports every hit.",
+    "Before a synthetic voice of his says anything: the exact text has passed check_voice, bound to that pass by its sha256 (clone speech check)."
+  ],
+  "never_copy": true,
+  "ruling": "Ruling (Krish, 2026-12-10): his voice lives in ai-harness krish-voice; every place that writes or speaks in his name points there at the right moment, krish-clone and ghostwriter above all.",
+  "verified": "Paths verified at ai-harness c5b9744 on 2026-12-10."
+}

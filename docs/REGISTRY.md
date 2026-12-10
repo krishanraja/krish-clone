@@ -26,6 +26,10 @@ For covers, `krish-still-higgsfield-1-shoulders` is the version of headshot 1 to
 
 The older cloned voice named "Krish" in his ElevenLabs workspace is not approved (it scores 0.41 against his real voice, `docs/EVALUATION.md`); the approved ElevenLabs voice is the one with id `FOupAntbAMhJ9n9Q4dfC`, named "Krish Remix" there (Ruling, Krish, 2026-11-15).
 
+## What a registered voice may say
+
+A synthetic voice in this registry speaks only text that has passed Control Center's `check_voice` on the channel where it lands, bound to that pass by the text's sha256 (Ruling, Krish, 2026-12-10: his voice lives in ai-harness krish-voice; every place that writes or speaks in his name points there at the right moment, krish-clone and ghostwriter above all). The registry's `speech` field says so, and `clone speech check --text <the exact words> --receipt <receipt.json>` checks it: exit 0 on a pass, 1 on a hard fail, 2 when the receipt is missing or covers other words. The receipt is written by the session that ran `check_voice`: `{"channel", "chunks": [{"sha256", "result"}]}`, cut the way `krish_clone/voicerules.py` cuts (the same cut as ghostwriter's `gw voice chunks`). Changed words need a new pass. No voice rule is kept here: the rules live in ai-harness `krish-voice`, read through `live/krish-voice.json`.
+
 ## Platform ids are references, not secrets
 
 This repository is public. A platform's voice or avatar id does nothing without the account's own key, so it may be recorded, in its own field, `platform_ref`, and only there. Keys, tokens and anything else that grants access never enter the registry. The reader holds every `platform_ref` to the shape of that platform's ids, which no key has: an ElevenLabs voice id is 20 letters and digits, a HeyGen avatar group or voice id 32 lowercase hex characters. A clone's registry `name` is never shaped like an id: no segment of it may be 16 characters or more.
