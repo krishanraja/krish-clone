@@ -67,6 +67,10 @@ The labels file holds only take file names and pass or fail, nothing private, bu
 
 Whether ECAPA catches accent drift is a hypothesis, not a fact; the delivery measures are simple signal measures (autocorrelation pitch, an energy-peak rate, pause runs), not a forced aligner.
 
+### Delivery targets and krish-voice
+
+The delivery bands are centred on the medians of his own real clips at run time. ai-harness `skills/krish-voice/references/voice-profile.md` ("Spoken script") measures how his spoken words differ from a script (swaps, additions and cuts per 100 script words); it gives no pitch range, speaking rate or pause measure, so no delivery target cites it yet. The gap is recorded in `config/gate.json` (`takes.delivery.voice_profile`, 2026-12-10). The same holds for `clone script`'s 150 words a minute, a default for timing the session, not a measure of him. A spoken delivery register in voice-profile.md, measured from his real clips, would let both cite it; until then nothing here is presented as his measured delivery.
+
 ## 2. Does his voiceprint separate him from his clone? (V16)
 
 ```powershell

@@ -1,6 +1,7 @@
 {
   "format": "krish-clone.synthetic-approvals/1",
   "note": "One entry per synthetic voice or likeness Krish has approved: his exact words, the date, and the sha256 of exactly what he approved. His own say-so is enough (Ruling, Krish, 2026-11-15); a scored listening panel is optional. platform_ref is the platform's id for the clone, a reference and never a secret. Only his approval adds an entry (clone registry add); docs/REGISTRY.md has the format and how other repositories read it.",
+  "speech": "A synthetic voice in this registry speaks only text that has passed Control Center's check_voice on the channel where it lands, bound to that pass by the text's sha256 (clone speech check --text <the exact words> --receipt <the check_voice receipt>; exit 0 only on a pass). Changed words need a new pass. The rules live in ai-harness krish-voice, read through live/krish-voice.json; none are kept here (Ruling, Krish, 2026-12-10: his voice lives in ai-harness krish-voice; every place that writes or speaks in his name points there at the right moment, krish-clone and ghostwriter above all).",
   "approvals": [
     {
       "name": "krish-voice-elevenlabs",

@@ -10,6 +10,7 @@
     },
     "delivery": {
       "rule": "each measure must sit inside a band around the median of his real clips: half-width is the larger of relative x |median| and absolute",
+      "voice_profile": "ai-harness skills/krish-voice/references/voice-profile.md, Spoken script, measures how his spoken words differ from the script (word swaps, additions and cuts per 100 script words), and gives no pitch range, speaking rate or pause measure. The targets below are the medians of his own real clips at run time; no voice-profile number applies to them yet. Gap recorded 2026-12-10: a spoken delivery register in voice-profile.md (pitch range, rate, pauses from his real clips) would let these bands cite it.",
       "measures": {
         "pitch_range_semitones": {"relative": 0.35, "absolute": 1.5},
         "speaking_rate_peaks_per_s": {"relative": 0.25, "absolute": 0.5},
