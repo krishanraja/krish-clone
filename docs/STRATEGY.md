@@ -45,4 +45,5 @@ Every consumer of a `higgsfield` likeness entry checks the file it is about to u
 
 - Only Krish can record the voice session and the twin take, and approve each upload.
 - The first full run on 3 Posts happens on a home computer: Drive's connector cannot move videos over 10 MB into a cloud session.
-- The North Star is his to set (`docs/NORTH_STAR.md`).
+- The North Star was set on 2026-11-29 (`docs/NORTH_STAR.md`) and has never been measured. The blind A/B sheet takes only 1 or 2, so it cannot record "cannot tell", which the number counts; that answer has to be added before the first judging (`NOW.md`).
+- No voice passes his ear: the blind listen of 2026-12-07 failed all 16 Krish v2 takes (`docs/GENERATORS.md`), so phase 4 needs the Professional Voice Clone.
