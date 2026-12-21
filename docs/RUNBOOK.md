@@ -2,23 +2,26 @@
 
 ## Install (once per home computer)
 
-Needs Python 3.12 (`py -3.12`) and ffmpeg (`winget install Gyan.FFmpeg`). Nothing else has to be cloned first. Paste into PowerShell:
+Needs Python 3.12 (`py -3.12`) and ffmpeg (`winget install Gyan.FFmpeg`). Paste into PowerShell:
 
 ```powershell
-irm https://raw.githubusercontent.com/krishanraja/krish-clone/main/scripts/bootstrap.ps1 | iex
+git clone https://github.com/krishanraja/krish-clone "$env:USERPROFILE\dev\krish-clone"
+powershell -ExecutionPolicy Bypass -File "$env:USERPROFILE\dev\krish-clone\scripts\install-krish-clone.ps1"
 ```
 
-It follows the shared Make Your Mind Up layout (`config/studio.json`):
+Do not use `scripts/bootstrap.ps1` for now: it still installs into the old folder, `dev\makeyourmindup\krish-clone`, and on a computer that has the clone it would make a second copy.
 
-- the code goes to `%USERPROFILE%\dev\makeyourmindup\krish-clone`, beside content-engine and content-watcher (cloned with git, or downloaded as a zip without it; an existing clone is updated, never replaced);
+The layout is the shared Make Your Mind Up one, flat since 2026-12-06 (`config/studio.json`):
+
+- the code goes to `%USERPROFILE%\dev\krish-clone`, beside content-engine and content-watcher;
 - the venv, models and cache go to `%LOCALAPPDATA%\makeyourmindup\krish-clone\`;
-- content-watcher comes from its clone at `%USERPROFILE%\dev\makeyourmindup\content-watcher` if there is one, otherwise straight from GitHub;
+- content-watcher comes from its clone at `%USERPROFILE%\dev\content-watcher` if there is one, otherwise straight from GitHub;
 - CPU-only packages (no compiler); the face models download once, sha256 checked; it ends with `clone doctor`.
 
 ## First run: the approved episodes (3 Posts)
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File "$env:USERPROFILE\dev\makeyourmindup\krish-clone\scripts\run-first-sources.ps1"
+powershell -ExecutionPolicy Bypass -File "$env:USERPROFILE\dev\krish-clone\scripts\run-first-sources.ps1"
 ```
 
 1. `clone doctor`.
@@ -39,12 +42,13 @@ $clone   = "$env:LOCALAPPDATA\makeyourmindup\krish-clone\venv\Scripts\clone.exe"
 $Library = "H:\My Drive\Ventures\Side Hustles, Tools & Projects\Krish Clone - Assets"
 $Inbox   = "H:\My Drive\Ventures\Active Ventures\makeyourmindup\Video Engine\Inbox"
 
-# 1. Install or update (an existing clone is updated, never replaced), then check.
-irm https://raw.githubusercontent.com/krishanraja/krish-clone/main/scripts/bootstrap.ps1 | iex
+# 1. Update the existing clone, then check.
+git -C "$env:USERPROFILE\dev\krish-clone" pull --ff-only
+powershell -ExecutionPolicy Bypass -File "$env:USERPROFILE\dev\krish-clone\scripts\install-krish-clone.ps1"
 & $clone doctor
 
 # 2. Inventory, then harvest, both approved sources. Read inventory.md before each harvest.
-powershell -ExecutionPolicy Bypass -File "$env:USERPROFILE\dev\makeyourmindup\krish-clone\scripts\run-first-sources.ps1"
+powershell -ExecutionPolicy Bypass -File "$env:USERPROFILE\dev\krish-clone\scripts\run-first-sources.ps1"
 & $clone inventory $Inbox --source inbox --out $Library
 & $clone harvest   $Inbox --source inbox --out $Library
 

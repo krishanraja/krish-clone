@@ -2,6 +2,8 @@
 
 Builds Krish's voice and likeness training library from his own recordings and photos, on his own machine, then hands it to ElevenLabs and HeyGen in the shape each one asks for, and judges the clones that come back. It measures the gaps instead of guessing them.
 
+**The outcome:** a clip of Krish that people who know them cannot tell is generated, at a fraction of the cost of filming it ([`docs/NORTH_STAR.md`](docs/NORTH_STAR.md)). It is judged by the share of blind judgements that cannot tell the two apart. Where that stands, and the one next step, are in [`NOW.md`](NOW.md).
+
 In Krish's AI second brain it is an engine. It lets him appear in more pieces than he can record, with his consent bound to the exact file he approved, so it serves his first job: organising the mundane, here the recording he should not have to repeat for every piece.
 
 Nothing here uploads or spends a credit. Every upload, clone or generation is a manual step Krish approves when it happens.
@@ -39,13 +41,14 @@ Three roles, and what each frees Krish to do:
 ## Install and first run (Windows home computer)
 
 ```powershell
-irm https://raw.githubusercontent.com/krishanraja/krish-clone/main/scripts/bootstrap.ps1 | iex
-powershell -ExecutionPolicy Bypass -File "$env:USERPROFILE\dev\makeyourmindup\krish-clone\scripts\run-first-sources.ps1"
+git clone https://github.com/krishanraja/krish-clone "$env:USERPROFILE\dev\krish-clone"
+powershell -ExecutionPolicy Bypass -File "$env:USERPROFILE\dev\krish-clone\scripts\install-krish-clone.ps1"
+powershell -ExecutionPolicy Bypass -File "$env:USERPROFILE\dev\krish-clone\scripts\run-first-sources.ps1"
 ```
 
-It lives with the rest of the Make Your Mind Up machinery: code in `%USERPROFILE%\dev\makeyourmindup\krish-clone`, runtime in `%LOCALAPPDATA%\makeyourmindup\krish-clone\` (`config/studio.json`).
+It lives with the rest of the Make Your Mind Up machinery: code in `%USERPROFILE%\dev\krish-clone`, runtime in `%LOCALAPPDATA%\makeyourmindup\krish-clone\` (`config/studio.json`).
 
-Details: `docs/RUNBOOK.md`.
+Already installed? Update that clone, as `docs/RUNBOOK.md` shows. `scripts/bootstrap.ps1` still installs into the old folder (`dev\makeyourmindup\krish-clone`), so do not use it until that is fixed.
 
 ## Read next
 
@@ -56,7 +59,7 @@ Details: `docs/RUNBOOK.md`.
 - `docs/REGISTRY.md`: the registry of approved clones (ten: four voices and six headshot stills, approved 2026-11-15 to 2026-11-18), its format, and how other repositories read it.
 - `docs/GENERATORS.md`: the bar a new image or video generator must clear, how his narration voice is driven, and the headshot round log.
 - `docs/ARCHITECTURE.md`: stages, rerun behaviour and the decisions behind them.
-- `NOW.md`: where it stands.
+- `NOW.md`: where it stands and what is next; older status is in `docs/history/LOG.md`.
 
 ## Tests
 
@@ -64,6 +67,6 @@ Details: `docs/RUNBOOK.md`.
 python -m unittest discover -s tests -t . -v
 ```
 
-With the CI extras installed (content-watcher, numpy, OpenCV and onnxruntime, as `.github/workflows/tests.yml` does), 90 tests run (67 before the take gate of 2026-12-04, 84 after it, and the label sheet of 2026-12-05 added 6), with 1 skipped when insightface is not installed. The gate's tests use synthetic numpy voices and a stand-in for the speaker model. Without those extras 8 test modules cannot import, so a bare checkout is not a test run.
+With the CI extras installed (content-watcher, numpy, OpenCV and onnxruntime, as `.github/workflows/tests.yml` does), 100 tests ran on `main` on 2026-12-20, 2 of them skipped. The gate's tests use synthetic numpy voices and a stand-in for the speaker model. Without those extras 8 test modules cannot import, so a bare checkout is not a test run.
 
 Generated tones, noise and stub images only; no face or voice of Krish's enters this repository (it is public, and CI refuses media files).

@@ -59,6 +59,8 @@ Measured on synthetic faces only, 2026-11-15 (no face of Krish's; method in `doc
 
 Optional. Krish approves a synthetic voice or likeness of himself on his own say-so; no listening panel is required (Ruling, Krish, 2026-11-15; "What Krish approves" below). The A/B and the panel stay as tools for when he wants evidence beyond his own ear.
 
+The North Star (`docs/NORTH_STAR.md`) is read from this blind test and counts a judge who "cannot tell". The sheet takes only 1 or 2 today, so a score from it is not yet a North Star reading.
+
 Pairs of one real and one cloned clip, shuffled into A and B, with the key written beside the pack, never inside it. People who know Krish mark which one is generated. Pass: they pick the clone in at most 60% of pairs. The score also reports the chance of doing that well by guessing, and each listener's rate.
 
 Run it with at least 10 listeners and 10 pairs; fewer cannot tell 60% from chance.

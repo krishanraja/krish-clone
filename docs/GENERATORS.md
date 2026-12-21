@@ -7,7 +7,7 @@ This repository judges clones; it never generates. Generation runs through the c
 | Job | Route | Status |
 |---|---|---|
 | Krish presenting to camera | HeyGen avatar group "Krish Raja" (15 looks) with its voice "Krish Voice" | Approved on his own say-so, 2026-11-15 (`config/synthetic-approvals.json`) |
-| His voice for narration | ElevenLabs "Krish v2" (`EWMCMyM8o9ZcYCijk7nx`) on model `eleven_v3`, delivery set with v3 audio tags, sped up 15% after rendering (below) | Approved 2026-11-17; his best so far. "Krish Remix" (`FOupAntbAMhJ9n9Q4dfC`, approved 2026-11-15) stays approved as the backup |
+| His voice for narration | ElevenLabs "Krish v2" (`EWMCMyM8o9ZcYCijk7nx`) on model `eleven_v3`, delivery set with v3 audio tags, sped up 15% after rendering (below) | Approved 2026-11-17, then **failed his blind listen on 2026-12-07: all 16 takes "doesn't sound like me"** (below). The next voice is the Professional Voice Clone. "Krish Remix" (`FOupAntbAMhJ9n9Q4dfC`, approved 2026-11-15) stays approved as the backup |
 | Range: stills, storyboards, ad variants, several takes of one approved still | Higgsfield, connected | Placed by Krish (Heartside first, makeyourmindup and Full Time share); about 2.75 credits a GPT Image still and 210 a Seedance 2.5 clip (Control Center, observed 2026-10-22). Its placement rules out a moving mouth. |
 | Controlled motion from one approved still | Runway, connected | Placed as Higgsfield |
 | His face on face-led covers | Six approved Higgsfield headshot stills, each pinned by its file's sha256 (below) | Approved 2026-11-18; check each file with `clone registry verify` before use (`docs/REGISTRY.md`) |
