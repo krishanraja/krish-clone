@@ -59,9 +59,9 @@ Measured on synthetic faces only, 2026-11-15 (no face of Krish's; method in `doc
 
 Optional. Krish approves a synthetic voice or likeness of himself on his own say-so; no listening panel is required (Ruling, Krish, 2026-11-15; "What Krish approves" below). The A/B and the panel stay as tools for when he wants evidence beyond his own ear.
 
-The North Star (`docs/NORTH_STAR.md`) is read from this blind test and counts a judge who "cannot tell". The sheet takes only 1 or 2 today, so a score from it is not yet a North Star reading.
+The North Star (`docs/NORTH_STAR.md`) is read from this blind test. A judge answers with the clip they think is generated, or "cannot tell", and the score prints both readings from the same answers: `north_star_share` is the share that picked wrong or could not tell, against the 90% target, and the pass rule below stays as it was.
 
-Pairs of one real and one cloned clip, shuffled into A and B, with the key written beside the pack, never inside it. People who know Krish mark which one is generated. Pass: they pick the clone in at most 60% of pairs. The score also reports the chance of doing that well by guessing, and each listener's rate.
+Pairs of one real and one cloned clip, shuffled into A and B, with the key written beside the pack, never inside it. People who know Krish mark which one is generated. Pass: they pick the clone in at most 60% of pairs. That bar was set for judges who had to guess, so a "cannot tell" counts as half a right pick, what a guess gives on average: the new answer makes the bar neither easier nor harder. The score also reports the chance of doing that well by guessing, and each listener's rate.
 
 Run it with at least 10 listeners and 10 pairs; fewer cannot tell 60% from chance.
 
@@ -84,13 +84,13 @@ At least 10 listeners, each with an id `L01` upwards. `approval` stays out until
 ```powershell
 clone abpack --real <10+ real clips> --clone <10+ clone clips> --out <ab>
 clone abpanel --key <ab>\KEY-do-not-share.json --listeners <listeners.json> --out <ab>\panel
-# each listener's folder <ab>\panel\L01 ... becomes their page; they fill in sheet.csv (1 or 2 per pair)
+# each listener's folder <ab>\panel\L01 ... becomes their page; they fill in sheet.csv (1, 2 or cannot tell per pair)
 clone abrecord --panel <ab>\panel --listener L01 --sheet <their filled sheet.csv>
 clone abscore --key <ab>\KEY-do-not-share.json --answers <ab>\panel\answers.csv --record <ab>\record.json `
   --panel <ab>\panel --clone-name krish-voice-1 --kind voice --platform elevenlabs
 ```
 
-`abrecord` refuses a sheet with a pair missing or answered other than 1 or 2, and a listener recorded twice. `abscore --record` refuses unless at least 10 listeners each answered every one of at least 10 pairs exactly once, the key and the list are the ones the panel was built from, and Krish approved the list. It never overwrites a record. It prints the record's sha256: on this route, that is what Krish approves, and what the registry holds as `approved_sha256` (`docs/REGISTRY.md`).
+`abrecord` refuses a sheet with a pair missing or answered other than 1, 2 or "cannot tell", and a listener recorded twice. `abscore --record` refuses unless at least 10 listeners each answered every one of at least 10 pairs exactly once, the key and the list are the ones the panel was built from, and Krish approved the list. It never overwrites a record. It prints the record's sha256: on this route, that is what Krish approves, and what the registry holds as `approved_sha256` (`docs/REGISTRY.md`).
 
 ## What Krish approves
 

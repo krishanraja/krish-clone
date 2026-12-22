@@ -9,7 +9,7 @@ git clone https://github.com/krishanraja/krish-clone "$env:USERPROFILE\dev\krish
 powershell -ExecutionPolicy Bypass -File "$env:USERPROFILE\dev\krish-clone\scripts\install-krish-clone.ps1"
 ```
 
-Do not use `scripts/bootstrap.ps1` for now: it still installs into the old folder, `dev\makeyourmindup\krish-clone`, and on a computer that has the clone it would make a second copy.
+Or `scripts/bootstrap.ps1`, the same install in one paste. It uses the same folder, so on a computer that has the clone it updates it and never makes a second copy.
 
 The layout is the shared Make Your Mind Up one, flat since 2026-12-06 (`config/studio.json`):
 

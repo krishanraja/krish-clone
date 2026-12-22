@@ -165,8 +165,41 @@ class AbTest(unittest.TestCase):
             result = evaluate.ab_score(Path(key["key_file"]), answers)
             self.assertEqual(result["picked_the_clone"], 0.5)
             self.assertEqual(result["verdict"], "pass")
+            self.assertEqual((result["cannot_tell"], result["north_star_share"]), (0, 0.5))
             with self.assertRaises(FileExistsError):
                 evaluate.ab_pack(real, clone, root / "ab")
+
+    def test_cannot_tell_counts_for_the_north_star_and_moves_the_pass_rule_no_way(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            clips = [root / f"{kind}{i}.wav" for kind in ("real", "clone") for i in range(10)]
+            for path in clips:
+                path.write_bytes(path.name.encode())
+            key = evaluate.ab_pack(clips[:10], clips[10:], root / "ab", seed=7)
+
+            def score(right: int, wrong: int, unsure: int, extra: tuple = ()):
+                said = ["right"] * right + ["wrong"] * wrong + ["Cannot tell."] * unsure
+                answers = root / "answers.csv"
+                with answers.open("w", newline="") as handle:
+                    writer = csv.writer(handle)
+                    writer.writerow(["listener", "pair", "choice"])
+                    for pair, word in zip(key["pairs"], said):
+                        other = "A" if pair["clone"] == "B" else "B"
+                        writer.writerow(["ana", pair["pair"], {"right": pair["clone"], "wrong": other}.get(word, word)])
+                    writer.writerows(extra)
+                return evaluate.ab_score(Path(key["key_file"]), answers)
+
+            perfect = score(0, 0, 10)  # nobody can tell: the target is reachable, and the bar reads as chance
+            self.assertEqual((perfect["north_star_share"], perfect["picked_the_clone"], perfect["verdict"]), (1.0, 0.5, "pass"))
+            mixed = score(5, 2, 3)
+            self.assertEqual((mixed["north_star_share"], mixed["picked_the_clone"], mixed["verdict"]), (0.5, 0.65, "fail"))
+            # Saying "cannot tell" is no easier on a clone than the guess it replaces: 8 right of 10 still fails.
+            self.assertEqual(score(8, 0, 2)["verdict"], "fail")
+            # The unfilled template row the pack ships with used to be read as an A.
+            template = next(csv.DictReader((root / "ab" / "pack" / "answers.csv").open()))
+            blank = score(5, 5, 0, extra=((template["listener"], template["pair"], template["choice"]),
+                                          ("ben", "pair_01", "A or B: which one is the clone?"), ("ben", "pair_02", "")))
+            self.assertEqual((blank["answers"], blank["listeners"], blank["unusable_rows"]), (10, 1, 3))
 
 
 if __name__ == "__main__":

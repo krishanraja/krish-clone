@@ -36,11 +36,12 @@ LISTENER_ID = re.compile(r"^L\d{2,3}$")
 PANEL_KEY = "PANEL-KEY-do-not-share.json"
 ANSWERS = "answers.csv"
 SHEET = "sheet.csv"
-CHOICES = ("1", "2")
+CHOICES = ("1", "2")  # or evaluate.CANNOT_TELL, which the North Star counts (docs/NORTH_STAR.md)
 HOW_TO = (
     "Each numbered pair has two clips of Krish, 1 and 2. One is a real recording and one is generated.\n"
-    "Listen to both, then write 1 or 2 in sheet.csv for the one you think is generated. Every pair needs an\n"
-    "answer: guess if unsure. Do not compare notes with anyone else; everyone hears the pairs in a different order.\n"
+    "Listen to both, then write 1 or 2 in sheet.csv for the one you think is generated. If you honestly cannot\n"
+    f"tell, write {evaluate.CANNOT_TELL}. Every pair needs one of those three answers. Do not compare notes with\n"
+    "anyone else; everyone hears the pairs in a different order.\n"
 )
 
 
@@ -172,7 +173,8 @@ def _answer_rows(path: Path) -> list[dict]:
 
 def record_answers(panel_dir: Path, listener: str, sheet: Path) -> int:
     """Append one listener's filled sheet to the panel's answers.csv, mapped back to the pack's pairs and letters.
-    Refused when the listener was already recorded, or any pair is missing or not answered 1 or 2."""
+    Refused when the listener was already recorded, or any pair is missing or not answered 1, 2 or
+    "cannot tell"."""
     panel = _read_panel(panel_dir)
     plan = panel["items"].get(listener)
     if plan is None:
@@ -180,7 +182,7 @@ def record_answers(panel_dir: Path, listener: str, sheet: Path) -> int:
     answers = Path(panel_dir) / ANSWERS
     if any(row.get("listener") == listener for row in _answer_rows(answers)):
         raise Refused(f"{listener}'s answers are already recorded")
-    given: dict[int, str] = {}
+    given: dict[int, str | None] = {}
     for row in _answer_rows(sheet):
         try:
             item = int(str(row.get("item", "")).strip())
@@ -188,18 +190,19 @@ def record_answers(panel_dir: Path, listener: str, sheet: Path) -> int:
             raise Refused(f"{sheet}: item {row.get('item')!r} is not a pair number") from None
         if item in given:
             raise Refused(f"{sheet}: pair {item} is answered twice")
-        given[item] = str(row.get("choice", "")).strip()
+        given[item] = evaluate.read_choice(row.get("choice"), CHOICES)
     numbers = [entry["item"] for entry in plan]
-    missing = [n for n in numbers if given.get(n) not in CHOICES]
+    missing = [n for n in numbers if given.get(n) is None]
     extra = sorted(set(given) - set(numbers))
     if missing:
-        raise Refused(f"{sheet}: pairs {', '.join(map(str, missing))} need 1 or 2")
+        raise Refused(f"{sheet}: pairs {', '.join(map(str, missing))} need 1, 2 or {evaluate.CANNOT_TELL}")
     if extra:
         raise Refused(f"{sheet}: pairs {', '.join(map(str, extra))} are not on this listener's sheet")
     with answers.open("a", newline="", encoding="utf-8") as handle:
         writer = csv.writer(handle)
         for entry in plan:
-            writer.writerow([listener, entry["pair"], entry[given[entry["item"]]]])
+            said = given[entry["item"]]
+            writer.writerow([listener, entry["pair"], said if said == evaluate.CANNOT_TELL else entry[said]])
     return len(plan)
 
 
@@ -232,11 +235,12 @@ def write_record(key_path: Path, answers_path: Path, panel_dir: Path, out: Path,
     key = {p["pair"]: p["clone"] for p in pairs}
     heard: dict[str, list[str]] = {}
     for row in _answer_rows(answers_path):
-        who, pair, choice = row.get("listener", ""), row.get("pair", ""), str(row.get("choice", "")).strip().upper()
+        who, pair = row.get("listener", ""), row.get("pair", "")
+        choice = evaluate.read_choice(row.get("choice"), ("A", "B"))
         if who not in panel["items"]:
             raise Refused(f"answers name {who!r}, who is not on this panel")
-        if pair not in key or choice not in ("A", "B"):
-            raise Refused(f"answers: {who} {pair} {choice!r} is not a pair and A or B")
+        if pair not in key or choice is None:
+            raise Refused(f"answers: {who} {pair} {row.get('choice')!r} is not a pair and A, B or {evaluate.CANNOT_TELL}")
         heard.setdefault(who, []).append(pair)
     for who, answered in heard.items():
         if sorted(answered) != sorted(key):
