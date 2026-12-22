@@ -48,7 +48,7 @@ powershell -ExecutionPolicy Bypass -File "$env:USERPROFILE\dev\krish-clone\scrip
 
 It lives with the rest of the Make Your Mind Up machinery: code in `%USERPROFILE%\dev\krish-clone`, runtime in `%LOCALAPPDATA%\makeyourmindup\krish-clone\` (`config/studio.json`).
 
-Already installed? Update that clone, as `docs/RUNBOOK.md` shows. `scripts/bootstrap.ps1` still installs into the old folder (`dev\makeyourmindup\krish-clone`), so do not use it until that is fixed.
+Already installed, or no git on the computer? `scripts/bootstrap.ps1` is the same install in one paste: it updates the clone in that folder when there is one, and never makes a second.
 
 ## Read next
 

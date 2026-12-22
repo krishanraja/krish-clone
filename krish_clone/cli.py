@@ -611,7 +611,7 @@ def parser() -> argparse.ArgumentParser:
     ab.add_argument("--seed", type=int, default=None)
     sco = sub.add_parser("abscore", help="score listeners' answers against the key")
     sco.add_argument("--key", required=True)
-    sco.add_argument("--answers", required=True, help="CSV: listener,pair,choice (A or B = which one is the clone)")
+    sco.add_argument("--answers", required=True, help="CSV: listener,pair,choice (A or B = which one is the clone, or cannot tell)")
     sco.add_argument("--record", help="write the scored record Krish approves (needs --panel, --clone-name, --kind, --platform)")
     sco.add_argument("--panel", help="the panel folder the answers came from (clone abpanel)")
     sco.add_argument("--clone-name", help="the clone's name, such as krish-voice-1 (a name, never a platform id)")

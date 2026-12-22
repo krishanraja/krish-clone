@@ -4,7 +4,7 @@
 
 .DESCRIPTION
   Uses the shared local layout (config/studio.json local_roots.repos): the clone goes to
-  %USERPROFILE%\dev\makeyourmindup\krish-clone, beside content-engine and content-watcher. Clones with git when
+  %USERPROFILE%\dev\krish-clone, beside content-engine and content-watcher. Clones with git when
   git is installed, else downloads the code as a zip. Updates an existing clone instead of replacing it. Then
   runs scripts\install-krish-clone.ps1. Nothing is deleted.
 
@@ -12,7 +12,7 @@
     irm https://raw.githubusercontent.com/krishanraja/krish-clone/main/scripts/bootstrap.ps1 | iex
 #>
 $ErrorActionPreference = "Stop"
-$root = Join-Path $env:USERPROFILE "dev\makeyourmindup"
+$root = Join-Path $env:USERPROFILE "dev"
 $target = Join-Path $root "krish-clone"
 New-Item -ItemType Directory -Force -Path $root | Out-Null
 

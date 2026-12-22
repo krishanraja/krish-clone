@@ -1,7 +1,7 @@
 ---
 repo: krishanraja/krish-clone
 product: krish-clone (voice and likeness training library)
-as_of: 2026-12-21
+as_of: 2026-12-22
 head: 507670c
 lifecycle: building
 production_url: none (runs on Krish's own machines)
@@ -22,7 +22,7 @@ The engine that builds Krish's voice and likeness training library from his own 
 
 Krish, so they can appear in more pieces than they can record; and content-engine, which reads the approvals registry before any piece uses a synthetic Krish.
 
-## Where it is right now (as of 2026-12-21)
+## Where it is right now (as of 2026-12-22)
 
 <!-- north-star-state {"week_of":"2026-12-21","week_target":null,"current":null,"current_as_of":null,"current_source":null,"urgency":4,"urgency_reason":"not measured yet; ladder pending its first reading"} --> **North Star number: U4, not measured.** Share of people who know Krish who cannot tell the generated clip from the real one: not measured yet, on the way to 90% by 22 February 2027. Measuring it comes first.
 
@@ -35,7 +35,7 @@ Krish, so they can appear in more pieces than they can record; and content-engin
 
 ## What changed recently
 
-- 2026-12-21 the documents were checked against the code. The blind test as built cannot take the North Star reading as written; see the hold and the check line below.
+- 2026-12-21 the documents were checked against the code. They found that the blind test could not take the North Star reading as written; it can since 2026-12-22.
 - 2026-12-10 the speech check and the live pointer to ai-harness `krish-voice` landed; no voice rules are copied here.
 - 2026-12-07 Krish's blind listen failed all 16 Krish v2 takes, which closed the designed voice route.
 - 2026-12-06 the local layout went flat: this clone's place is `dev\krish-clone` (`config/studio.json`).
@@ -51,9 +51,8 @@ Earlier changes are in `docs/history/LOG.md`.
 - Hold: the harvest of the library folder's own recordings. Krish approved inventory only; a yes naming the harvest clears it.
 - Hold: the HeyGen twin. Run `clone twincheck` on the two phone takes; a take that passes goes to Krish for the upload yes, a fail means a reshoot.
 - Hold: trusting the take gate. It needs labelled takes that Krish passes, which first exist once a voice sounds like them.
-- Hold: the blind test has no "cannot tell" answer. A session adds it to `clone abpanel` and `clone abscore`, with tests, before the first judging.
 - Standing rule (2026-12-10): before any ElevenLabs or HeyGen generation in Krish's voice, the session runs `check_voice` on the exact words, writes the receipt and runs `clone speech check`, with Krish's yes for the call itself.
-- North Star check (2026-12-21): recalibration proposed. The number counts judges who "cannot tell", but the answer sheet takes only 1 or 2, and against a perfect clone a forced guess is wrong about half the time, so the target is out of reach as measured. Either the tool gains that answer (the hold above) or Krish restates the number.
+- North Star check (2026-12-22): holds.
 
 ## Read next
 
@@ -66,5 +65,4 @@ Earlier changes are in `docs/history/LOG.md`.
 ## Do not trust
 
 - The `north-star` block in `AGENTS.md`: it says the North Star is not set. It was set on 2026-11-29. The block is generated, so ai-harness has to re-render it.
-- `scripts/bootstrap.ps1` on a computer that already has the clone: it still installs into the old folder, `dev\makeyourmindup\krish-clone`, and would make a second copy. Update the clone in `dev\krish-clone` instead (`docs/RUNBOOK.md`). A session fixes the script's folder.
 - "Approved" beside Krish v2 and Krish Remix read as "sounds like Krish". The approvals stand in the registry; the blind listen of 2026-12-07 is the later evidence.

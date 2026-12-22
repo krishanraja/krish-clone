@@ -116,6 +116,28 @@ class PanelTest(unittest.TestCase):
             panel.record_answers(out, "L02", partial)
         self.assertEqual(len(list(csv.DictReader((out / panel.ANSWERS).open()))), PAIRS, "a refused sheet was written")
 
+    def test_cannot_tell_is_an_answer_from_the_sheet_to_the_record(self):
+        people = listeners_file(self.root, approved=True)
+        out = self.root / "panel"
+        panel.build(self.key, people, out, seed=4)
+        self.assertIn("cannot", (out / "L01" / "HOW-TO.txt").read_text(encoding="utf-8"))
+        for i in range(1, 11):
+            sheet = fill_sheet(out, f"L{i:02d}", catch=1)
+            rows = list(csv.reader(sheet.read_text(encoding="utf-8").splitlines()))
+            for row in rows[2:]:  # right once, then nine they cannot tell, typed the way a spreadsheet types it
+                row[1] = "Can\u2019t tell" if i % 2 else "cannot tell"
+            with sheet.open("w", newline="", encoding="utf-8") as handle:
+                csv.writer(handle).writerows(rows)
+            self.assertEqual(panel.record_answers(out, f"L{i:02d}", sheet), PAIRS)
+        self.assertEqual({r["choice"] for r in csv.DictReader((out / panel.ANSWERS).read_text(encoding="utf-8").splitlines())},
+                         {"A", "B", "cannot tell"})
+        record, _ = panel.write_record(self.key, out / panel.ANSWERS, out, self.root / "record.json",
+                                       name="krish-voice-1", kind="voice", platform="elevenlabs", today="2026-12-22")
+        score = record["score"]
+        self.assertEqual((score["north_star_share"], score["cannot_tell"], score["picked_right"]), (0.9, 90, 10))
+        self.assertEqual((score["picked_the_clone"], score["verdict"]), (0.55, "pass"))
+        panel.read_record(self.root / "record.json")
+
     def test_the_record_waits_for_krish_and_binds_what_was_scored(self):
         people = listeners_file(self.root)
         out = self.root / "panel"
