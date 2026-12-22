@@ -26,6 +26,7 @@ Krish, so they can appear in more pieces than they can record; and content-engin
 
 <!-- north-star-state {"week_of":"2026-12-21","week_target":null,"current":null,"current_as_of":null,"current_source":null,"urgency":4,"urgency_reason":"not measured yet; ladder pending its first reading"} --> **North Star number: U4, not measured.** Share of people who know Krish who cannot tell the generated clip from the real one: not measured yet, on the way to 90% by 22 February 2027. Measuring it comes first.
 
+- The blind test can now give the North Star reading: a judge may answer "cannot tell", and `clone abscore` prints the share that picked wrong or could not tell beside the unchanged 60% pass rule. Nobody has judged a clip yet, so the number is still not measured. `scripts/bootstrap.ps1` installs into `dev\krish-clone`, the shared layout's folder. (2026-12-22)
 - **No voice here passes Krish's own ear.** They listened blind to 16 takes of "Krish v2" on 2026-12-07 and marked all 16 "doesn't sound like me", the take approved on 17 November included. The designed voice route is closed (`docs/GENERATORS.md`, "Blind listen"). The route left is the ElevenLabs Professional Voice Clone, trained on Krish's own recordings.
 - **What that clone needs is not measured.** ElevenLabs asks for at least 30 minutes of clean speech. Krish's recordings are in the library folder and three sources may be inventoried, but no inventory result is recorded in this repository. That is the next step below.
 - **Guard on every synthetic word** (2026-12-10): `clone speech check` lets a registered voice say only text whose `check_voice` pass is bound to it by sha256, and `clone script` reads the kill list live from ai-harness and stops when it cannot.
@@ -35,6 +36,7 @@ Krish, so they can appear in more pieces than they can record; and content-engin
 
 ## What changed recently
 
+- 2026-12-22 The answer sheet took only 1 or 2, so against a perfect clone the reading stopped near 50% and the 90% target was out of reach. A "cannot tell" counts as half a right pick in the pass rule, what a guess gives on average, so that bar is no easier. An unfilled template row in a pack's answers file used to be scored as an A; it is now left out and counted as unusable. The closeout fold reads the harness hook's hash instead of a copy that had gone stale.
 - 2026-12-21 the documents were checked against the code. They found that the blind test could not take the North Star reading as written; it can since 2026-12-22.
 - 2026-12-10 the speech check and the live pointer to ai-harness `krish-voice` landed; no voice rules are copied here.
 - 2026-12-07 Krish's blind listen failed all 16 Krish v2 takes, which closed the designed voice route.
@@ -46,7 +48,7 @@ Earlier changes are in `docs/history/LOG.md`.
 
 ## What is next and what is waiting on Krish
 
-- Next (2026-12-21): a session on Krish's home computer runs `clone inventory` on the three approved sources (`docs/RUNBOOK.md`, "Next: the free local evaluation"; `run-first-sources.ps1 -Step inventory` for the episodes; free, no media copied); done when `inventory.md` states the clean voice minutes against the 30 minute minimum and this file carries the figure.
+- Next (2026-12-22): A session on Krish's home computer runs `clone inventory` on the three approved sources (`docs/RUNBOOK.md`, "Next: the free local evaluation"; free, no media copied); done when `inventory.md` states the clean voice minutes against the 30 minute minimum and this file carries the figure.
 - Then: if there are 30 clean minutes, a session quotes the Professional Voice Clone and Krish says yes or no to that upload. If there are not, Krish records the voice session (`docs/CAPTURE.md`), which only they can do.
 - Hold: the harvest of the library folder's own recordings. Krish approved inventory only; a yes naming the harvest clears it.
 - Hold: the HeyGen twin. Run `clone twincheck` on the two phone takes; a take that passes goes to Krish for the upload yes, a fail means a reshoot.
