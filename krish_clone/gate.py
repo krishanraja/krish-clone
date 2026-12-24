@@ -5,7 +5,8 @@ Two jobs, both local, both reading only files already on his machine:
 1. Takes (V02). Each clone take is scored against his real reference clips for identity (ECAPA
    similarity, the rule `clone evaluate` uses) and for delivery (pitch range, speaking rate, pause
    rhythm), and gets its own JSON report with pass or fail. Krish's own typed labels, when given,
-   measure how often the gate agrees with him; the gate is trusted only at the agreement bar.
+   measure how often the gate agrees with him; the gate is trusted only at the agreement bar, held on
+   the takes he passed and on the takes he failed.
 2. Phrases (V16). His real spoken phrases, clone takes and stock voices are scored against his
    voiceprint to see whether it separates him from his clone. The pass bar is declared in
    config/gate.json before any run. Whatever it reads, the voiceprint is a weak factor only.
@@ -248,23 +249,46 @@ def write_label_sheet(names: Iterable[str], out: Path) -> Path:
 
 
 def agreement(verdicts: dict[str, str], labels: dict[str, str], config: dict) -> dict:
+    """How far the gate agrees with Krish, and whether that earns trust.
+
+    The bar is held on the takes he passed and on the takes he failed, each on its own: a gate that fails every take
+    agrees fully with a sheet of fails, and one that passes every take with a sheet of passes, and neither has shown
+    it can tell him apart.
+    """
     rules = config["takes"]["agreement"]
     both = sorted(set(verdicts) & set(labels))
     agree = [t for t in both if verdicts[t] == labels[t]]
     share = len(agree) / len(both) if both else None
-    trusted = share is not None and len(both) >= rules["min_labels"] and share >= rules["bar"]
+    kinds = {}
+    for kind in rules["also_on_each_of"]:
+        his = [t for t in both if labels[t] == kind]
+        hit = sum(verdicts[t] == kind for t in his)
+        kinds[kind] = {"labelled": len(his), "agree": hit, "share": round(hit / len(his), 3) if his else None}
+    absent = [kind for kind, read in kinds.items() if not read["labelled"]]
+    low = [kind for kind, read in kinds.items() if read["labelled"] and read["agree"] / read["labelled"] < rules["bar"]]
+    trusted = False
     if share is None:
         why = "no labelled take was scored"
     elif len(both) < rules["min_labels"]:
         why = f"only {len(both)} labelled takes; at least {rules['min_labels']} are needed"
     elif share < rules["bar"]:
         why = f"agrees with Krish on {share:.0%}, under the {rules['bar']:.0%} bar"
+    elif absent:
+        why = (f"no labelled take is a {absent[0]}, so agreeing on {share:.0%} does not show the gate can tell a pass "
+               "from a fail")
+    elif low:
+        read = kinds[low[0]]
+        why = (f"agrees with Krish on {read['agree']} of the {read['labelled']} takes he marked {low[0]}, under the "
+               f"{rules['bar']:.0%} bar")
     else:
-        why = f"agrees with Krish on {share:.0%}, at or over the {rules['bar']:.0%} bar"
+        trusted = True
+        why = (f"agrees with Krish on {share:.0%}, and on the takes he passed and the takes he failed each at or over "
+               f"the {rules['bar']:.0%} bar")
     return {
         "labelled_and_scored": len(both),
         "agree": len(agree),
         "share": None if share is None else round(share, 3),
+        "by_his_label": kinds,
         "bar": rules["bar"],
         "min_labels": rules["min_labels"],
         "trusted": trusted,

@@ -36,9 +36,9 @@ The gate is only to be trusted when it agrees with Krish's own ear. He listens t
 {"take-01.mp3": "pass", "take-02.mp3": "fail"}
 ```
 
-or a CSV with the columns `take,label`, which `clone label-sheet` writes for him (below). A blank label is a take not labelled yet: it is skipped and counted as `left_blank`, never read as a label. With `--labels`, the summary reports how many labelled takes were scored, the share where the gate agreed with him, the takes it passed that he failed and the ones it failed that he passed, and `trusted`: true only at or over the bar, 80% agreement (`takes.agreement.bar`), over at least 10 labelled takes (`min_labels`). Without labels, `trusted` is false and the report says why. The labels are his typed words; nobody fills them in for him.
+or a CSV with the columns `take,label`, which `clone label-sheet` writes for him (below). A blank label is a take not labelled yet: it is skipped and counted as `left_blank`, never read as a label. With `--labels`, the summary reports how many labelled takes were scored, the share where the gate agreed with him, the takes it passed that he failed and the ones it failed that he passed, and `trusted`. That is true only when all three hold: at least 10 labelled takes (`min_labels`); the gate agrees with him on at least 80% of them (`takes.agreement.bar`); and it also agrees on at least 80% of the takes he passed and 80% of the takes he failed, each counted alone (`also_on_each_of`, reported as `by_his_label`). Without labels, `trusted` is false and the report says why. The labels are his typed words; nobody fills them in for him.
 
-The first labelled set is `docs/labels/2026-12-07-rounds-5-7.csv`: 16 Krish v2 takes, all failed by him (`docs/GENERATORS.md`, "Blind listen, 2026-12-07"). A gate that failed everything would agree with it 100%, so this set can show the gate refuses takes he refuses, but not that it passes one he would pass. A trusted gate still needs labelled takes he passes, which the Professional Voice Clone should give.
+The first labelled set is `docs/labels/2026-12-07-rounds-5-7.csv`: 16 Krish v2 takes, all failed by him (`docs/GENERATORS.md`, "Blind listen, 2026-12-07"). A gate that failed everything would agree with it 100%, so this set can show that the gate refuses takes he refuses. It cannot show that the gate passes one he would pass, so on this set alone `trusted` stays false (`tests/test_gate.py` runs an always-fail gate against it). A trusted gate needs labelled takes he passes, which the Professional Voice Clone should give. One such take would meet the rule as written; how many would convince him is his to say.
 
 Until a run on his labels says `trusted: true`, a gate verdict is advice, and every take still reaches him.
 
@@ -60,10 +60,10 @@ Krish ruled on 2026-12-04 that he labels about 16 clone takes so the gate can be
    & $clone gate --real (Get-ChildItem "<library>\voice\clean\*.wav" | Select-Object -First 20).FullName `
      --takes "$gate\takes-rounds-5-7" --labels "$gate\labels-rounds-5-7.csv" --out "$gate\$(Get-Date -Format yyyy-MM-dd)"
    ```
-   `--out` must be a folder outside this repository. The summary's `agreement.trusted` turns true at 80% agreement with his labels over 10 or more labelled takes; `left_blank` says how many rows he left empty.
+   `--out` must be a folder outside this repository. The summary's `agreement.trusted` follows the rule above; `left_blank` says how many rows he left empty.
 5. **Then:** wire the gate in front of his ear only if `trusted` is true. If it is not, read which takes disagreed (`gate_pass_krish_fail`, `gate_fail_krish_pass`) before moving any bar in `config/gate.json`.
 
-The labels file holds only take file names and pass or fail, nothing private, but it stays on his machine and out of this repository anyway (both commands refuse an `--out` inside it).
+The two commands refuse an `--out` inside this repository. A finished sheet holds only take names and pass or fail, nothing private, so it is then committed by hand under `docs/labels/` as the record of what he heard, with its row in `config/listens.json` (`docs/REGISTRY.md`, "Adding and withdrawing").
 
 Whether ECAPA catches accent drift is a hypothesis, not a fact; the delivery measures are simple signal measures (autocorrelation pitch, an energy-peak rate, pause runs), not a forced aligner.
 
