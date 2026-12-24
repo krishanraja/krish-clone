@@ -23,7 +23,7 @@ The generated voice that would read a script for him. [GENERATORS.md](GENERATORS
 
 - **Bar.** A whole 90-second script, heard blind, in which he passes every paragraph. The accent holds from the first line to the last. One good opening is not a pass.
 - **Good.** None yet from a generator. The standard is his own recordings: their clean segments score 0.74 to 0.84 against his voice, where ten other men score -0.24 to 0.20 (`docs/EVALUATION.md`, 29 October 2026).
-- **Bad.** "Krish v2". He approved one ten-second opening on 17 November 2026 (efbe6c4). The full script drifted to an accent he does not have the same day (958e3c1). The seven rounds of that day, on this voice and the one it was made from, used about 16,000 credits and left nothing usable.
+- **Bad.** "Krish v2". He approved one ten-second opening on 17 November 2026 (efbe6c4). The full script drifted to an accent he does not have the same day (958e3c1). That day's seven rounds, nearly all on this voice or the one it was made from, used about 16,000 credits and left nothing usable.
 - **Check.** Run by hand: `python -m krish_clone evaluate --real <clips> --clone <takes>` for whether it is his voice at all, and `clone gate` for each take. None yet: accent. Pitch, rate and pauses are measured, and none of them is the thing that failed. It should compare each paragraph of a take with his own reading of the same paragraph.
 - **Judge.** Krish, listening blind to shuffled takes. He passed one of these takes when he knew which it was and failed the same take when he did not.
 - **Last result.** 7 December 2026: 0 of 16 takes passed (`docs/labels/2026-12-07-rounds-5-7.csv`). "finished the clips 12 sounds most like me but none really do" (Krish).
@@ -36,7 +36,7 @@ The recordings that voice would learn from: `clone inventory` counts them, `clon
 
 - **Bar.** At least 30 minutes of him alone with no music underneath, from sources he approved, each minute counted once. 30 is ElevenLabs' minimum for a trained voice; `krish_clone/report.py` calls 120 good.
 - **Good.** The rule that finds music by listening in the pauses, so a bed under a whole file is still caught (`docs/ARCHITECTURE.md`).
-- **Bad.** A finished episode short, measured in October 2026: 0 clean minutes, because of its music (`docs/STRATEGY.md`). Until 24 December the count itself was wrong whenever two sources held the same recording, because each command compared only its own files.
+- **Bad.** A finished episode short, measured in October 2026: 0 clean minutes, because of its music (`docs/STRATEGY.md`). Until 24 December the count itself was too high whenever two sources held different cuts of one recording, because each command compared only its own files.
 - **Check.** Blocks the merge: `python -m unittest discover -s tests -t . -v` runs `tests/test_voice.py`, `tests/test_library.py`, `tests/test_engine.py` and `tests/test_sources.py`: music, clipping, repeats, the export's format and refusal of any folder he has not approved. It misses how well the rules hold on his own recordings.
 - **Judge.** A person listening to ten segments marked clean. No record says anybody has.
 - **Last result.** Never recorded. The October estimate was 20 to 40 clean minutes.
@@ -76,7 +76,7 @@ The recordings that voice would learn from: `clone inventory` counts them, `clon
 - **Bar.** Every entry carries his exact words, the date and the hash of exactly what he approved. Nobody reads an approval without the later evidence.
 - **Good.** The six stills: each entry is pinned to one file, so a cropped or re-saved copy is not approved.
 - **Bad.** Krish v2 failed 16 of 16 on 7 December 2026, and until 24 December [REGISTRY.md](REGISTRY.md) still called it "his best narration voice so far".
-- **Check.** Blocks the merge: `python -m unittest discover -s tests -t . -v` runs `tests/test_registry.py`: each hash, each refusal, the page against the register, and every sheet he marked tied to its entry (`config/listens.json`). Run by hand: `python -m krish_clone registry verify <still>` before a still is used, and `python -m krish_clone registry list`, which prints a failed listen under its approval. No check withdraws a failed voice, on purpose: only his words do.
+- **Check.** Blocks the merge: `python -m unittest discover -s tests -t . -v` runs `tests/test_registry.py`: each hash, each refusal, the table on the page against the register, and every sheet he marked tied to its entry (`config/listens.json`). Run by hand: `python -m krish_clone registry verify <still>` before a still is used, and `python -m krish_clone registry list`, which prints a failed listen under its approval. No check withdraws a failed voice, on purpose: only his words do.
 - **Judge.** Krish alone.
 - **Last result.** 24 December 2026: ten entries, all active, one marked as failing his ear.
 - **Raise it.** Ask Krish whether to withdraw Krish v2 (`clone registry withdraw`). The cost: any piece whose spec carries that approval then fails `ve lint`, including a finished one if it is linted again. Next, agree that a failed listen puts that question to him the same day.
@@ -97,14 +97,14 @@ Generated headshots for covers. "The surgical loop" and "Round log" in [GENERATO
 
 ### Presenter avatar and the twin take
 
-The approved avatar that presents to camera, and `clone twincheck`, which tests a phone recording before it is uploaded to make a better one. [CAPTURE.md](CAPTURE.md) has the shot list.
+The approved avatar that presents to camera, its own approved voice ("Krish Voice"), and `clone twincheck`, which tests a phone recording before it is uploaded to make a better one. [CAPTURE.md](CAPTURE.md) has the shot list.
 
 - **Bar.** A clip stays above his own likeness floor less 0.10 for its worst moments, with a face in 95% of frames. A twin take passes every check in `krish_clone/twin.py`: 30 seconds, 1080p, no cuts, his face to the lens, a quiet room.
 - **Good.** None recorded here.
 - **Bad.** An invented test, 15 November 2026: 2 of a clip's 10 seconds were swapped for a lookalike. Its middle score only moved from 0.877 to 0.873. Its worst moments fell to 0.627 and gave it away.
-- **Check.** Blocks the merge: `python -m unittest discover -s tests -t . -v` runs `tests/test_likeness.py` for drift and a lost face. Run by hand: `python -m krish_clone likeness` on a finished clip and `python -m krish_clone twincheck <take> --gallery <photos>`. None yet: a test of `clone twincheck` itself. It should feed one short generated clip and expect `reshoot` with the reasons. Nothing measures lips, blinking or skin.
+- **Check.** Blocks the merge: `python -m unittest discover -s tests -t . -v` runs `tests/test_likeness.py` for drift and a lost face, and `tests/test_twin.py`, where a good invented take reads `ready` and a short, small, cut, silent one reads `reshoot` with each reason. Run by hand: `python -m krish_clone likeness` on a finished clip and `python -m krish_clone twincheck <take> --gallery <photos>`. Nothing measures lips, blinking or skin.
 - **Judge.** Krish, on each finished piece before it goes out.
-- **Last result.** Never recorded: no avatar clip has been scored against his photos, and the two phone takes have not been checked.
+- **Last result.** Never recorded: no avatar clip has been scored against his photos, the avatar's voice has had no blind listen, and the two phone takes have not been checked.
 - **Raise it.** Steps 3 and 5 of the free evaluation in [RUNBOOK.md](RUNBOOK.md): check the two takes and score one existing clip. Free, on the home computer. A take that passes then needs his yes for the upload.
 - **Stop when.** One take reads `ready`. Do not reshoot for looks before it has been tried.
 
@@ -161,14 +161,14 @@ The approved avatar that presents to camera, and `clone twincheck`, which tests 
 | 22 December 2026 | An old copy of a hash would have stopped `NOW.md` updating, and the installer made a second folder | `tests/test_layout.py` (9cc26b5) |
 | 24 December 2026 | A gate that failed everything would have been trusted | `tests/test_gate.py`, on his real sheet |
 | 24 December 2026 | His 16 labels matched no take file | `tests/test_gate.py` |
-| 24 December 2026 | The register page called a failed voice his best | `tests/test_registry.py` holds the page to the register and the sheets |
-| 24 December 2026 | Audio in two sources counted twice towards the 30 minutes | `tests/test_library.py` |
+| 24 December 2026 | The register page called a failed voice his best | `tests/test_registry.py` holds the page's table to the register and the sheets |
+| 24 December 2026 | Audio in two cuts, read by two commands, counted twice towards the 30 minutes | `tests/test_library.py` |
 
 ## Open
 
 - **A session on the home computer:** the clean minutes, the two phone takes, one avatar clip and the gate on his 16 labels. All free.
-- **Krish:** withdraw or keep the approval of Krish v2. Krish Remix, which it was made from, is approved too; no blind listen of it is recorded.
+- **Krish:** withdraw or keep the approval of Krish v2. Krish Remix, which it was made from, and the avatar's Krish Voice are approved too, and no blind listen of either is recorded.
 - **Krish:** once the minutes are known, yes or no to the upload that trains a voice, or one recording session of about 75 minutes ([CAPTURE.md](CAPTURE.md)).
 - **Krish:** how many takes he passes before the gate is trusted. The rule as written is met by one.
-- **Any session here:** a measure of accent, a test for `clone twincheck`, and the voice's name in `clone speech check`.
+- **Any session here:** a measure of accent, and the voice's name in `clone speech check`.
 - **ai-harness:** the generated North Star block in `AGENTS.md` still says the number is not set. It was set on 29 November.
