@@ -85,7 +85,7 @@ Only Krish approves a source, one at a time:
 & "$env:LOCALAPPDATA\makeyourmindup\krish-clone\venv\Scripts\clone.exe" sources approve camera --local-path "H:\My Drive\...\Camera"
 ```
 
-Then run `inventory` and `harvest` with `--source camera` into the same library. Repeats of audio already kept are skipped, whichever source or command it came from.
+Then run `inventory` and `harvest` with `--source camera` into the same library. Repeats of audio already kept are skipped, whichever source or command it came from. If the kept copy sits in `library`, which is inventory only, the harvest writes neither copy until he allows that source to be harvested.
 
 ## After the voice session
 

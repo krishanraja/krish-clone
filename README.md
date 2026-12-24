@@ -72,7 +72,7 @@ Already installed, or no git on the computer? `scripts/bootstrap.ps1` is the sam
 python -m unittest discover -s tests -t . -v
 ```
 
-With the CI extras installed (content-watcher, numpy, OpenCV and onnxruntime, as `.github/workflows/tests.yml` does), 113 tests ran on 2026-12-24, 2 of them skipped. The gate's tests use synthetic numpy voices and a stand-in for the speaker model. Without content-watcher 7 test modules cannot import, so a bare checkout is not a test run.
+With the CI extras installed (content-watcher, numpy, OpenCV and onnxruntime, as `.github/workflows/tests.yml` does), 116 tests ran on 2026-12-24, 2 of them skipped. The gate's tests use synthetic numpy voices and a stand-in for the speaker model. Without content-watcher 7 test modules cannot import, so a bare checkout is not a test run.
 
 The quality manual has its own check, which needs only Node and also runs on every pull request:
 

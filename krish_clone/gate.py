@@ -324,6 +324,8 @@ def gate_takes(real: dict[str, object], takes: dict[str, object], embed: Callabl
     never by its name, so every report that should block or clear a take in ve carries them.
     blank names the takes his label sheet left blank; they are not labels, and the agreement counts them.
     """
+    if labels is not None:
+        labels = named_takes(labels, takes)  # first, so a sheet that cannot be matched is refused before any scoring
     ref = reference(real, embed, config)
     reports = []
     for name, samples in takes.items():
@@ -346,7 +348,7 @@ def gate_takes(real: dict[str, object], takes: dict[str, object], embed: Callabl
                   for r in reports],
     }
     if labels is not None:
-        summary["agreement"] = agreement(summary["verdicts"], named_takes(labels, takes), config)
+        summary["agreement"] = agreement(summary["verdicts"], labels, config)
         summary["agreement"]["left_blank"] = len(blank or [])
         summary["agreement"]["left_blank_takes"] = sorted(blank or [])
     else:

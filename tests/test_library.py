@@ -98,6 +98,18 @@ class SharedAudioTest(unittest.TestCase):
             manifest, _ = self.inventory(root, [("episodes", same), ("inbox", other_cut)])  # a rerun changes no count
             self.assertEqual((len(manifest["voice"]), len(manifest["duplicates"])), (2, 1))
 
+    def test_audio_an_older_library_counted_twice_is_not_dropped_from_both_files(self):
+        """Libraries made before 24 December 2026 may hold both copies. A rerun must not call each a repeat of the
+        other, or a harvest would write neither."""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            runs = [("episodes", self.heard(1)), ("inbox", self.heard(1, lead=5.0))]
+            with mock.patch.object(cli, "_kept_before", lambda lib, this_run: {}):
+                manifest, _ = self.inventory(root, runs)
+            self.assertEqual((len(manifest["voice"]), manifest.get("duplicates")), (2, None))
+            manifest, _ = self.inventory(root, runs)
+            self.assertEqual((len(manifest["voice"]), manifest.get("duplicates")), (2, None))
+
     def test_a_library_measured_elsewhere_says_what_it_could_not_compare(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
