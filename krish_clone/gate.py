@@ -248,6 +248,22 @@ def write_label_sheet(names: Iterable[str], out: Path) -> Path:
     return out
 
 
+def named_takes(labels: dict[str, str], takes: Iterable[str]) -> dict[str, str]:
+    """The labels keyed by take file name. A label that leaves the ending off (`take01`, as his sheet of 2026-12-07
+    does) goes to the one take with that name; two such takes, take01.mp3 and take01.wav, are refused."""
+    takes = list(takes)
+    keyed: dict[str, str] = {}
+    for name, label in labels.items():
+        found = [name] if name in takes else [t for t in takes if Path(t).stem == name]
+        if len(found) > 1:
+            raise GateError(f"the label for {name!r} could mean {' or '.join(sorted(found))}; name the file in full")
+        key = found[0] if found else name
+        if key in keyed:
+            raise GateError(f"{key!r} is labelled twice")
+        keyed[key] = label
+    return keyed
+
+
 def agreement(verdicts: dict[str, str], labels: dict[str, str], config: dict) -> dict:
     """How far the gate agrees with Krish, and whether that earns trust.
 
@@ -330,7 +346,7 @@ def gate_takes(real: dict[str, object], takes: dict[str, object], embed: Callabl
                   for r in reports],
     }
     if labels is not None:
-        summary["agreement"] = agreement(summary["verdicts"], labels, config)
+        summary["agreement"] = agreement(summary["verdicts"], named_takes(labels, takes), config)
         summary["agreement"]["left_blank"] = len(blank or [])
         summary["agreement"]["left_blank_takes"] = sorted(blank or [])
     else:

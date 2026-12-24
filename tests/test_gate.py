@@ -108,6 +108,17 @@ class TakeGateTest(unittest.TestCase):
         self.assertFalse(agree["trusted"], agree["why"])
         self.assertIn("no labelled take is a pass", agree["why"])
 
+    def test_his_real_sheet_leaves_the_endings_off_and_still_finds_its_takes(self):
+        labels = gate.read_labels(ROOT / "docs" / "labels" / "2026-12-07-rounds-5-7.csv")
+        takes = {"take01.mp3": voice(seed=13, timbre="stranger"), "take02.mp3": voice(seed=10)}
+        agree = gate.gate_takes(real_clips(), takes, embed, self.config, labels)["summary"]["agreement"]
+        self.assertEqual((agree["labelled_and_scored"], agree["gate_pass_krish_fail"]), (2, ["take02.mp3"]))
+        self.assertEqual(len(agree["labels_without_a_take"]), 14)
+        with self.assertRaises(gate.GateError):
+            gate.named_takes({"take01": "fail"}, ["take01.mp3", "take01.wav"])
+        with self.assertRaises(gate.GateError):
+            gate.named_takes({"take01": "fail", "take01.mp3": "pass"}, ["take01.mp3"])
+
     def test_the_bar_is_held_on_his_passes_and_on_his_fails(self):
         def read(gate_says, passed, failed):
             labels = {f"p{i}": "pass" for i in range(passed)} | {f"f{i}": "fail" for i in range(failed)}
