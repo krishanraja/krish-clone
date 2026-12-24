@@ -1,6 +1,8 @@
 # krish-clone
 
-This repository builds the training library for Krish's voice clone (ElevenLabs) and likeness (HeyGen). `NOW.md` says where it stands; `docs/STRATEGY.md` says why it is shaped this way and what is still missing.
+This repository builds the training library for Krish's voice clone (ElevenLabs) and likeness (HeyGen). `NOW.md` says where it stands; `docs/STRATEGY.md` says why it is shaped this way and what is still missing; `README.md`, "Read next", lists every current document.
+
+Before you change or judge any part, read its entry in `docs/QUALITY_MANUAL.md`: what good is, what checks it, and its last real reading.
 
 The outcome every task here serves: a generated clip that people who know Krish cannot tell from a real one. The number is set, whatever the block below says (`docs/NORTH_STAR.md`, 2026-11-29). It has never been measured, so prefer the work that gets a voice Krish accepts and a first reading over more tooling.
 

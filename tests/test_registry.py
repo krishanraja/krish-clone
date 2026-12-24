@@ -5,10 +5,12 @@ where a test reads the committed registry back."""
 import copy
 import io
 import json
+import runpy
 import tempfile
 import unittest
 from contextlib import redirect_stdout
 from pathlib import Path
+from unittest import mock
 
 from krish_clone import cli, panel, registry
 from tests.test_panel import fill_sheet, listeners_file, make_pack
@@ -382,8 +384,11 @@ class ListensTest(unittest.TestCase):
     def test_the_list_says_an_approved_voice_failed_his_ear(self):
         (heard,) = self.listens["krish-voice-elevenlabs-v2"]
         self.assertEqual((heard["on"], heard["takes"], heard["passed"]), ("2026-12-07", 16, 0))
-        with redirect_stdout(io.StringIO()) as printed:
-            self.assertEqual(cli.main(["registry", "list"]), 0)
+        # Through `python -m krish_clone`, the way docs/QUALITY_MANUAL.md writes the commands.
+        with redirect_stdout(io.StringIO()) as printed, mock.patch("sys.argv", ["clone", "registry", "list"]), \
+                self.assertRaises(SystemExit) as ended:
+            runpy.run_module("krish_clone", run_name="__main__")
+        self.assertFalse(ended.exception.code)
         lines = printed.getvalue().splitlines()
         entry = next(i for i, line in enumerate(lines) if line.startswith("krish-voice-elevenlabs-v2 "))
         self.assertIn("active", lines[entry])  # only his words withdraw it
