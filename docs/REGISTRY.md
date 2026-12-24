@@ -11,7 +11,7 @@ Krish approves a synthetic voice or likeness of himself on his own say-so; no li
 | `krish-voice-elevenlabs` | voice | elevenlabs | Krish Remix | `FOupAntbAMhJ9n9Q4dfC` | 2026-11-15, own say-so |
 | `krish-avatar-heygen` | likeness | heygen | Krish Raja (the avatar group, 15 looks) | `fa0069900c1049acbadc045c7866cdc5` | 2026-11-15, own say-so |
 | `krish-voice-heygen` | voice | heygen | Krish Voice (the avatar's default voice) | `76d9dedcfa2d4f628beb43090e74e473` | 2026-11-15, own say-so |
-| `krish-voice-elevenlabs-v2` | voice | elevenlabs | Krish v2 | `EWMCMyM8o9ZcYCijk7nx` | 2026-11-17, own say-so; his best narration voice so far |
+| `krish-voice-elevenlabs-v2` | voice | elevenlabs | Krish v2 | `EWMCMyM8o9ZcYCijk7nx` | 2026-11-17, own say-so; failed his blind listen on 2026-12-07 |
 | `krish-still-higgsfield-1` | likeness | higgsfield | Headshot 1, colour-corrected (round 2 bank) | `b1684a272ba1c0151202f5a3799aba9241a09fcfd02ac9843458b4796fdb63c9` | 2026-11-18, own say-so |
 | `krish-still-higgsfield-3` | likeness | higgsfield | Headshot 3, colour-corrected (round 2 bank) | `04ba73f8fb1432188657c9362051231d01d4a1e74828e6d462ecc28dc7aad8ce` | 2026-11-18, own say-so |
 | `krish-still-higgsfield-4` | likeness | higgsfield | Headshot 4, colour-corrected (round 2 bank) | `f92390dc5ae042d46a61f83bf210f79d5aee1bc28b3331fb0a7269a962346bff` | 2026-11-18, own say-so |
@@ -21,8 +21,9 @@ Krish approves a synthetic voice or likeness of himself on his own say-so; no li
 
 For covers, `krish-still-higgsfield-1-shoulders` is the version of headshot 1 to use (Krish, 2026-11-18: "Image 1 could also benefit from broader shoulders"); the original `-1` stays approved and is not withdrawn.
 
+**An approval is not proof that a voice sounds like him: Krish v2 is approved and failed his ear.** On 2026-11-17 he said of `krish-voice-elevenlabs-v2`, "Krish v2", "this is the best choice thus far in terms of voice ID and your usage of it". It is an ElevenLabs Voice Remix of Krish Remix for softer, glottal T's (how it was driven is in `docs/GENERATORS.md`). On 2026-12-07, heard blind, none of 16 Krish v2 takes sounded like him, the approved one included (Krish: "finished the clips 12 sounds most like me but none really do"). The designed voice route is closed (`docs/GENERATORS.md`, "Blind listen, 2026-12-07").
 
-**His best narration voice so far is `krish-voice-elevenlabs-v2`, "Krish v2"** (Krish, 2026-11-17: "this is the best choice thus far in terms of voice ID and your usage of it"). It is an ElevenLabs Voice Remix of Krish Remix for softer, glottal T's, used on `eleven_v3` with audio tags and sped up 15% after rendering (`docs/GENERATORS.md`). On 2026-12-07, heard blind, none of 16 Krish v2 takes sounded like him, the approved one included (Krish: "finished the clips 12 sounds most like me but none really do"; `docs/GENERATORS.md`). The approval stands until he withdraws it. Krish Remix stays approved and is not withdrawn; his workspace now names it "Backup - Krish Remix", and the entry keeps the name he approved.
+The approval stands until he withdraws it in his own words, and content-engine's `ve lint` accepts it until then. `config/listens.json` ties his marks to the entry, and `clone registry list` prints the result under it. Krish Remix stays approved and is not withdrawn; his workspace now names it "Backup - Krish Remix", and the entry keeps the name he approved.
 
 The older cloned voice named "Krish" in his ElevenLabs workspace is not approved (it scores 0.41 against his real voice, `docs/EVALUATION.md`); the approved ElevenLabs voice is the one with id `FOupAntbAMhJ9n9Q4dfC`, named "Krish Remix" there (Ruling, Krish, 2026-11-15).
 
@@ -142,5 +143,7 @@ clone registry withdraw <name> --words "<his exact words>" --on YYYY-MM-DD
 clone registry list
 clone registry check
 ```
+
+When he listens to takes of an approved clone and marks them, commit the filled sheet under `docs/labels/` and add its row to `config/listens.json` (the clone's name, the date, the sheet), then say so in the table above. A test fails while a sheet has no row or the table leaves the listen out. A listen never withdraws an approval by itself.
 
 `add --record` refuses a record that does not meet the bar: a failing verdict, fewer than 10 listeners or 10 pairs, or a listener list he had not approved (`docs/EVALUATION.md`). Either `add` refuses a name already in the registry and a hash already approved. Nothing here calls ElevenLabs or HeyGen: the ids are recorded as he gave them. The change is a commit to this repository; it counts once it is on main.

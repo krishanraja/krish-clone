@@ -36,34 +36,34 @@ The gate is only to be trusted when it agrees with Krish's own ear. He listens t
 {"take-01.mp3": "pass", "take-02.mp3": "fail"}
 ```
 
-or a CSV with the columns `take,label`, which `clone label-sheet` writes for him (below). A blank label is a take not labelled yet: it is skipped and counted as `left_blank`, never read as a label. With `--labels`, the summary reports how many labelled takes were scored, the share where the gate agreed with him, the takes it passed that he failed and the ones it failed that he passed, and `trusted`: true only at or over the bar, 80% agreement (`takes.agreement.bar`), over at least 10 labelled takes (`min_labels`). Without labels, `trusted` is false and the report says why. The labels are his typed words; nobody fills them in for him.
+or a CSV with the columns `take,label`, which `clone label-sheet` writes for him (below). A name may leave its ending off (`take-01` finds `take-01.mp3`); if two takes could match, the run is refused. A blank label is a take not labelled yet: it is skipped and counted as `left_blank`, never read as a label. With `--labels`, the summary reports how many labelled takes were scored, the share where the gate agreed with him, the takes it passed that he failed and the ones it failed that he passed, and `trusted`. That is true only when all three hold: at least 10 labelled takes (`min_labels`); the gate agrees with him on at least 80% of them (`takes.agreement.bar`); and it also agrees on at least 80% of the takes he passed and 80% of the takes he failed, each counted alone (`also_on_each_of`, reported as `by_his_label`). Without labels, `trusted` is false and the report says why. The labels are his typed words; nobody fills them in for him.
 
-The first labelled set is `docs/labels/2026-12-07-rounds-5-7.csv`: 16 Krish v2 takes, all failed by him (`docs/GENERATORS.md`, "Blind listen, 2026-12-07"). A gate that failed everything would agree with it 100%, so this set can show the gate refuses takes he refuses, but not that it passes one he would pass. A trusted gate still needs labelled takes he passes, which the Professional Voice Clone should give.
+The first labelled set is `docs/labels/2026-12-07-rounds-5-7.csv`: 16 Krish v2 takes, all failed by him (`docs/GENERATORS.md`, "Blind listen, 2026-12-07"). A gate that failed everything would agree with it 100%, so this set can show that the gate refuses takes he refuses. It cannot show that the gate passes one he would pass, so on this set alone `trusted` stays false (`tests/test_gate.py` runs an always-fail gate against it). A trusted gate needs labelled takes he passes, which the Professional Voice Clone should give. One such take would meet the rule as written; how many would convince him is his to say.
 
 Until a run on his labels says `trusted: true`, a gate verdict is advice, and every take still reaches him.
 
 ### Labelling takes (Krish, about 5 minutes)
 
-Krish ruled on 2026-12-04 that he labels about 16 clone takes so the gate can be trusted. This is all of it. It runs on his home computer, in PowerShell, where the takes and his real clips live.
+Krish ruled on 2026-12-04 that he labels about 16 clone takes so the gate can be trusted. He marked the 16 takes of rounds 5 to 7 on 2026-12-07, so steps 1 to 3 are for the next set. No run on those 16 is recorded, and before 2026-12-24 the gate could not match that sheet to its takes. To run it, download each take by the `generation_id` in `docs/labels/2026-12-07-rounds-5-7.csv`, save it under its take name (`take01.mp3`), and go to step 4 with that sheet as `--labels`. All of it runs on his home computer, in PowerShell, where the takes and his real clips live.
 
-1. **Download the takes.** In ElevenLabs, open the speech history and download the takes from rounds 5 to 7 of the Krish v2 voiceover (`docs/GENERATORS.md`, the round log) into one folder, for example `$env:LOCALAPPDATA\makeyourmindup\krish-clone\gate\takes-rounds-5-7`. Downloading a take already made spends no credits. Making a new take is a generation, which spends credits and waits for his yes.
+1. **Download the takes.** In ElevenLabs, open the speech history and download the takes into one folder, for example `$env:LOCALAPPDATA\makeyourmindup\krish-clone\gate\takes-<set>`. Downloading a take already made spends no credits. Making a new take is a generation, which spends credits and waits for his yes.
 2. **Make the sheet.**
    ```powershell
    $clone = "$env:LOCALAPPDATA\makeyourmindup\krish-clone\venv\Scripts\clone.exe"
    $gate  = "$env:LOCALAPPDATA\makeyourmindup\krish-clone\gate"
-   & $clone label-sheet --takes "$gate\takes-rounds-5-7" --out "$gate\labels-rounds-5-7.csv"
+   & $clone label-sheet --takes "$gate\takes-<set>" --out "$gate\labels-<set>.csv"
    ```
    It writes a CSV with the header `take,label` and one row per take, sorted by file name, label empty. The names are exactly the ones `clone gate --takes` keys its verdicts by (the same audio and video files, folders searched). It never overwrites a sheet already there, and it refuses two takes with one file name.
 3. **Listen and type.** Open the sheet (Excel or Notepad), play each take, and type `pass` or `fail` in its label cell. Save it as CSV. A row left blank is skipped and counted in the report as not labelled, never read as a label; any word other than pass or fail is refused.
 4. **Run the gate.**
    ```powershell
    & $clone gate --real (Get-ChildItem "<library>\voice\clean\*.wav" | Select-Object -First 20).FullName `
-     --takes "$gate\takes-rounds-5-7" --labels "$gate\labels-rounds-5-7.csv" --out "$gate\$(Get-Date -Format yyyy-MM-dd)"
+     --takes "$gate\takes-<set>" --labels "$gate\labels-<set>.csv" --out "$gate\$(Get-Date -Format yyyy-MM-dd)"
    ```
-   `--out` must be a folder outside this repository. The summary's `agreement.trusted` turns true at 80% agreement with his labels over 10 or more labelled takes; `left_blank` says how many rows he left empty.
+   `--out` must be a folder outside this repository. The summary's `agreement.trusted` follows the rule above; `left_blank` says how many rows he left empty.
 5. **Then:** wire the gate in front of his ear only if `trusted` is true. If it is not, read which takes disagreed (`gate_pass_krish_fail`, `gate_fail_krish_pass`) before moving any bar in `config/gate.json`.
 
-The labels file holds only take file names and pass or fail, nothing private, but it stays on his machine and out of this repository anyway (both commands refuse an `--out` inside it).
+The two commands refuse an `--out` inside this repository. A finished sheet holds only take names and pass or fail, nothing private, so it is then committed by hand under `docs/labels/` as the record of what he heard, with its row in `config/listens.json` (`docs/REGISTRY.md`, "Adding and withdrawing").
 
 Whether ECAPA catches accent drift is a hypothesis, not a fact; the delivery measures are simple signal measures (autocorrelation pitch, an energy-peak rate, pause runs), not a forced aligner.
 

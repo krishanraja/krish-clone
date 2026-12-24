@@ -38,6 +38,8 @@ BASES = ("own_say_so", "scored_record")
 # platform_ref is the sha256 of the exact still file he approved, 64 lowercase hex characters.
 PLATFORM_REF = {"elevenlabs": re.compile(r"^[A-Za-z0-9]{20}$"), "heygen": re.compile(r"^[0-9a-f]{32}$"),
                 "higgsfield": re.compile(r"^[0-9a-f]{64}$")}
+LISTENS_FORMAT = "krish-clone.listens/1"
+LISTENS = DEFAULT.with_name("listens.json")
 NAME = re.compile(r"^[a-z][a-z0-9]*(?:-[a-z0-9]+)+$")
 SHA256 = re.compile(r"^[0-9a-f]{64}$")
 ID_SHAPED = 16  # a name segment this long reads as a platform id, never a name
@@ -201,6 +203,36 @@ def parse(text: str) -> list[Approval]:
 
 def load(path: Path = DEFAULT) -> list[Approval]:
     return parse(Path(path).read_text(encoding="utf-8"))
+
+
+def load_listens(approvals: list[Approval], path: Path = LISTENS) -> dict[str, list[dict]]:
+    """Each time Krish listened to an approved clone, by its registry name: the date, the takes he marked and how many
+    he passed, counted from his labels file. A row that names no entry, or a file that cannot be read, is refused."""
+    from . import gate
+
+    path = Path(path)
+    data = json.loads(path.read_text(encoding="utf-8"))
+    if data.get("format") != LISTENS_FORMAT:
+        raise RegistryError(f"format is not {LISTENS_FORMAT}")
+    known = {a.name for a in approvals}
+    found: dict[str, list[dict]] = {}
+    for index, row in enumerate(data["listens"]):
+        where = f"listens[{index}]"
+        if set(row) != {"name", "on", "labels"}:
+            raise RegistryError(f"{where}: exactly name, on and labels")
+        if row["name"] not in known:
+            raise RegistryError(f"{where}: {row['name']} is not in the registry")
+        check_date(row["on"], f"{where}.on")
+        try:
+            labels = gate.read_labels(path.resolve().parent.parent / row["labels"])
+        except gate.GateError as problem:
+            raise RegistryError(f"{where}: {problem}") from None
+        if not labels:
+            raise RegistryError(f"{where}: {row['labels']} holds no label")
+        found.setdefault(row["name"], []).append(
+            {"on": row["on"], "labels": row["labels"], "takes": len(labels),
+             "passed": sum(label == "pass" for label in labels.values())})
+    return found
 
 
 def find(approvals: list[Approval], name: str, kind: str) -> Approval | None:

@@ -9,6 +9,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      # First, because it needs only Node, which the runner has.
+      - name: quality manual
+        run: |
+          node scripts/check-quality-manual.mjs --self-test
+          node scripts/check-quality-manual.mjs
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"

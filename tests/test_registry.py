@@ -5,10 +5,12 @@ where a test reads the committed registry back."""
 import copy
 import io
 import json
+import runpy
 import tempfile
 import unittest
 from contextlib import redirect_stdout
 from pathlib import Path
+from unittest import mock
 
 from krish_clone import cli, panel, registry
 from tests.test_panel import fill_sheet, listeners_file, make_pack
@@ -365,6 +367,64 @@ class RegistryAddTest(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertIn(self.sha, printed)
         self.assertIn("krish-voice-1", run("list")[1])
+
+
+class ListensTest(unittest.TestCase):
+    """An approval read without the later evidence is how a voice that failed his ear stays in use."""
+
+    def setUp(self):
+        self.approvals = registry.load()
+        self.listens = registry.load_listens(self.approvals)
+
+    def test_every_sheet_he_marked_is_tied_to_the_approval_it_judges(self):
+        sheets = {f"docs/labels/{path.name}" for path in (ROOT / "docs" / "labels").iterdir()}
+        tied = {heard["labels"] for rows in self.listens.values() for heard in rows}
+        self.assertEqual(sheets, tied, "name each labels file in config/listens.json")
+
+    def test_the_list_says_an_approved_voice_failed_his_ear(self):
+        (heard,) = self.listens["krish-voice-elevenlabs-v2"]
+        self.assertEqual((heard["on"], heard["takes"], heard["passed"]), ("2026-12-07", 16, 0))
+        # Through `python -m krish_clone`, the way docs/QUALITY_MANUAL.md writes the commands.
+        with redirect_stdout(io.StringIO()) as printed, mock.patch("sys.argv", ["clone", "registry", "list"]), \
+                self.assertRaises(SystemExit) as ended:
+            runpy.run_module("krish_clone", run_name="__main__")
+        self.assertFalse(ended.exception.code)
+        lines = printed.getvalue().splitlines()
+        entry = next(i for i, line in enumerate(lines) if line.startswith("krish-voice-elevenlabs-v2 "))
+        self.assertIn("active", lines[entry])  # only his words withdraw it
+        self.assertIn("FAILED his ear on 2026-12-07: 0 of 16", lines[entry + 1])
+
+    def test_the_registry_page_shows_every_entry_as_it_stands(self):
+        page = (ROOT / "docs" / "REGISTRY.md").read_text(encoding="utf-8")
+        table = page.split("## What it holds now", 1)[1].split("\n## ", 1)[0]
+        rows = {}
+        for line in table.splitlines():
+            if line.startswith("| `"):
+                cells = [cell.strip() for cell in line.strip("|").split("|")]
+                rows[cells[0].strip("`")] = cells[1:]
+        self.assertEqual(list(rows), [a.name for a in self.approvals])
+        for a in self.approvals:
+            kind, platform, name, ref, state = rows[a.name]
+            self.assertEqual((kind, platform, ref.strip("`")), (a.kind, a.platform, a.platform_ref), a.name)
+            self.assertTrue(name.startswith(a.platform_name), a.name)
+            self.assertIn(a.approved_on, state)
+            self.assertEqual("withdrawn" in state, not a.active, a.name)
+            for heard in self.listens.get(a.name, []):
+                self.assertIn(heard["on"], state, f"{a.name}: the page leaves out his listen of {heard['on']}")
+                if not heard["passed"]:
+                    self.assertIn("failed", state, a.name)
+
+    def test_a_listen_on_an_unknown_name_or_an_empty_sheet_is_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "config").mkdir()
+            (root / "sheet.csv").write_text("take,label\na.mp3,\n", encoding="utf-8")
+            path = root / "config" / "listens.json"
+            for name in ("krish-voice-nobody", "krish-voice-elevenlabs-v2"):
+                path.write_text(json.dumps({"format": registry.LISTENS_FORMAT, "listens": [
+                    {"name": name, "on": "2026-12-07", "labels": "sheet.csv"}]}), encoding="utf-8")
+                with self.assertRaises(registry.RegistryError):
+                    registry.load_listens(self.approvals, path)
 
 
 if __name__ == "__main__":

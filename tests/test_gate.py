@@ -9,6 +9,7 @@ from krish_clone import cli, gate
 
 from .synthvoice import embed, read_wav, voice, write_wav
 
+ROOT = Path(__file__).resolve().parents[1]
 CLONE_TIMBRE = [0.6, 1.0, 0.3, 0.6, 0.2, 0.4, 0.1, 0.2]
 
 
@@ -97,6 +98,42 @@ class TakeGateTest(unittest.TestCase):
         self.assertFalse(agree["trusted"])
         self.assertIn("only 5 labelled takes", agree["why"])
         self.assertEqual(agree["labels_without_a_take"], ["missing.wav"])
+
+    def test_a_gate_that_fails_every_take_is_not_trusted_on_his_real_labels(self):
+        """His labels of 2026-12-07 are 16 fails, so a gate that refused everything agrees with all of them."""
+        labels = gate.read_labels(ROOT / "docs" / "labels" / "2026-12-07-rounds-5-7.csv")
+        self.assertEqual((len(labels), set(labels.values())), (16, {"fail"}))
+        agree = gate.agreement({take: "fail" for take in labels}, labels, self.config)
+        self.assertEqual(agree["share"], 1.0)
+        self.assertFalse(agree["trusted"], agree["why"])
+        self.assertIn("no labelled take is a pass", agree["why"])
+
+    def test_his_real_sheet_leaves_the_endings_off_and_still_finds_its_takes(self):
+        labels = gate.read_labels(ROOT / "docs" / "labels" / "2026-12-07-rounds-5-7.csv")
+        takes = {"take01.mp3": voice(seed=13, timbre="stranger"), "take02.mp3": voice(seed=10)}
+        agree = gate.gate_takes(real_clips(), takes, embed, self.config, labels)["summary"]["agreement"]
+        self.assertEqual((agree["labelled_and_scored"], agree["gate_pass_krish_fail"]), (2, ["take02.mp3"]))
+        self.assertEqual(len(agree["labels_without_a_take"]), 14)
+        with self.assertRaises(gate.GateError):
+            gate.named_takes({"take01": "fail"}, ["take01.mp3", "take01.wav"])
+        with self.assertRaises(gate.GateError):
+            gate.named_takes({"take01": "fail", "take01.mp3": "pass"}, ["take01.mp3"])
+
+    def test_the_bar_is_held_on_his_passes_and_on_his_fails(self):
+        def read(gate_says, passed, failed):
+            labels = {f"p{i}": "pass" for i in range(passed)} | {f"f{i}": "fail" for i in range(failed)}
+            return gate.agreement({take: gate_says(take) for take in labels}, labels, self.config)
+
+        never = read(lambda take: "fail", 3, 13)  # 13 of 16 agree, 81%, and it refused every take he liked
+        self.assertGreaterEqual(never["share"], never["bar"])
+        self.assertFalse(never["trusted"], never["why"])
+        self.assertIn("0 of the 3 takes he marked pass", never["why"])
+        always = read(lambda take: "pass", 13, 3)
+        self.assertGreaterEqual(always["share"], always["bar"])
+        self.assertFalse(always["trusted"], always["why"])
+        right = read(lambda take: "pass" if take.startswith("p") else "fail", 3, 13)
+        self.assertTrue(right["trusted"], right["why"])
+        self.assertEqual(right["by_his_label"]["pass"], {"labelled": 3, "agree": 3, "share": 1.0})
 
 
 class LabelsAndReportsTest(unittest.TestCase):

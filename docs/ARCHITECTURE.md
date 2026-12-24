@@ -14,19 +14,20 @@ config/sources.json ──> sources gate ──> measure (cached) ──> who is
 | measure: face | `face.py`, `faceonnx.py` | frames at 2 fps, photos | largest face per frame: box, size, sharpness, exposure, cut-off, pose, ArcFace embedding | cached under the runtime folder, `cache/face` |
 | who is Krish | `face.Gallery` | all embeddings, or `--gallery` photos | centroid of the dominant identity (refuses when no clear winner) | recomputed each run |
 | judge | `voice.judge`, `face.judge` | measures | clean / review / rejected and keep / rejected, each with reasons | pure |
-| repeats | `voice.repeat_of` | loudness contours | segments whose audio is already kept from another cut are skipped | cleanest file first |
+| repeats | `voice.repeat_of` | loudness contours | segments whose audio is already kept from another cut or another source are skipped | cleanest file first within a run; what an earlier run kept wins. A file measured on another computer cannot be compared, and the run names it |
 | library | `library.py` | judged segments and stills | `voice/clean`, `voice/review`, `face/stills`, `face/photos`, `manifest.json` | content-addressed, never overwrites |
 | report | `report.py` | manifest | `inventory.md` | rewritten each run |
 | script | `script.py` | scripts in the source | `reading-script.md` | rewritten each run |
 | export | `export.py` | library | `elevenlabs-pvc-NN.mp3` at the PVC spec | refuses to overwrite |
 | twin check | `twin.py` | one recording | ready / reshoot, per HeyGen rejection reason | pure |
 | evaluate | `evaluate.py` | real and cloned clips | speaker-similarity verdict, blind A/B pack and score | pack refuses to overwrite |
-| take gate | `gate.py` | his real clips, clone takes, his typed labels, `config/gate.json` | one JSON report per take (identity, pitch range, speaking rate, pauses), a summary with agreement against his labels; `--phrases` scores whether his voiceprint separates him from his clone | refuses to overwrite; `--out` outside the repository |
+| take gate | `gate.py` | his real clips, clone takes, his typed labels, `config/gate.json` | one JSON report per take (identity, pitch range, speaking rate, pauses), a summary with agreement against his labels; `clone label-sheet` writes the empty sheet he fills; `--phrases` scores whether his voiceprint separates him from his clone | refuses to overwrite; `--out` outside the repository |
 | likeness | `likeness.py` | real photos or video, generated stills or video | face identity per generated file: fidelity, drift, presence, and how the files agree | pure, writes nothing |
 | face profile | `faceprofile.py` | his own photos | landmark geometry, colour, expression and their spread, written only to `--out` outside the repository | rewritten each run |
-| speaker check | `speaker.py` | enrolment clips he confirmed | ECAPA speaker similarity for each segment (optional `speaker` extra; without it segments say "speaker not verified") | model kept under the runtime folder, `cache/ecapa` |
+| speaker check | `speaker.py` | enrolment clips he confirmed | ECAPA speaker similarity for each segment (optional `speaker` extra; without it segments say "speaker not verified") | model kept under the runtime folder, `models/ecapa` |
 | listening panel | `panel.py` | an A/B pack's key and the local listener list | one folder per listener, `answers.csv`, the scored record | refuses to overwrite |
-| registry | `registry.py` | `config/synthetic-approvals.json` | the approved synthetic voices and likenesses; `verify` checks a still's sha256 | `list`, `check` and `verify` only read; `add` and `withdraw` refuse a bad entry before any write |
+| speech check | `voicerules.py` | the exact words, a `check_voice` receipt | `pass`, `failed` or `unchecked`, bound to the words by sha256; it also reads the kill list live for `clone script` | pure; a failed live read stops the run |
+| registry | `registry.py` | `config/synthetic-approvals.json`, `config/listens.json` and the sheets he marked | the approved synthetic voices and likenesses, with any listen under its entry; `verify` checks a still's sha256 | `list`, `check` and `verify` only read; `add` and `withdraw` refuse a bad entry before any write |
 | runtime paths | `paths.py` | `config/studio.json`, `KRISH_CLONE_HOME` | the runtime folder | read each run |
 
 ## Decisions worth knowing

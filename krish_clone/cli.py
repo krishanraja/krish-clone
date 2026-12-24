@@ -90,6 +90,23 @@ def _verifier(args):
     return speaker.Verifier([Path(p) for p in args.enrol], RUNTIME / "models")
 
 
+def _kept_before(lib, this_run: set[str]) -> dict:
+    """The loudness contours of files an earlier run took voice from, read back from the cache, so audio that two
+    sources share is counted once however many commands read them."""
+    contours, unread = {}, []
+    for key in sorted({kept["source"] for kept in lib.manifest["voice"].values()} - this_run):
+        cached = _cached("voice", f"{key}-v") or _cached("voice", f"{key}-n")
+        contour = voice.VoiceRead.from_dict(cached).envelope if cached else None
+        if contour is None:
+            unread.append(lib.manifest["sources"].get(key, {}).get("file", key))
+        else:
+            contours[key] = contour
+    if unread:
+        print(f"repeats: not compared with {len(unread)} file(s) measured on another computer, so shared audio could "
+              f"count twice: {', '.join(unread)}")
+    return contours
+
+
 def run(args, *, write_media: bool) -> int:
     paths = _files([Path(p) for p in args.paths])
     if not paths:
@@ -145,7 +162,8 @@ def run(args, *, write_media: bool) -> int:
         kept = [s.snr_db or 0 for s in (entry["voice"].segments if entry["voice"] else []) if s.tier == "clean"]
         return sum(kept) / len(kept) if kept else -1.0
 
-    kept_audio: dict = {}  # key -> loudness contour of files whose voice is already in the library
+    kept_audio: dict = {}  # key -> loudness contour of files this run took voice from
+    earlier = _kept_before(lib, {entry["key"] for entry in measured})
     for entry in sorted(measured, key=cleanliness, reverse=True):
         path, key, kind = entry["path"], entry["key"], entry["kind"]
         read: dict = {"rejected_reasons": []}
@@ -158,7 +176,10 @@ def run(args, *, write_media: bool) -> int:
             read["rejected_reasons"] += [_bucket(r) for s in heard.segments if s.tier == "rejected" for r in s.reasons]
             keep = []
             for segment in (s for s in heard.segments if s.tier in ("clean", "review")):
-                repeat = voice.repeat_of(segment, heard.envelope, kept_audio) if heard.envelope is not None else None
+                # A segment the library already counts under this file stays; it is only new audio that may be a repeat.
+                counted = f"{key}_{int(segment.start * 1000):08d}.wav" in lib.manifest["voice"]
+                others = kept_audio if counted else {**earlier, **kept_audio}
+                repeat = voice.repeat_of(segment, heard.envelope, others) if heard.envelope is not None else None
                 if repeat is None:
                     keep.append(segment)
                 else:
@@ -471,9 +492,14 @@ def _registry(args) -> int:
         return 0
     if not approvals:
         print("no synthetic voice or likeness is approved")
+    # His listens belong to this repository's own registry; another --file has none.
+    listens = registry.load_listens(approvals) if path.resolve() == registry.DEFAULT else {}
     for a in approvals:
         state = "active" if a.active else f"withdrawn {a.withdrawn['on']}"
-        print(f"{a.name:24}{a.kind:10}{a.platform:12}{a.basis:15}{a.approved_on}  {state}  {a.approved_sha256}")
+        print(f"{a.name:36}{a.kind:10}{a.platform:12}{a.basis:15}{a.approved_on}  {state}  {a.approved_sha256}")
+        for heard in listens.get(a.name, []):
+            said = "FAILED his ear" if not heard["passed"] else "heard by him"
+            print(f"  {said} on {heard['on']}: {heard['passed']} of {heard['takes']} takes sounded like him ({heard['labels']})")
     return 0
 
 

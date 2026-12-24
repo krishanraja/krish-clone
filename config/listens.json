@@ -1,0 +1,11 @@
+{
+  "format": "krish-clone.listens/1",
+  "note": "One row for each time Krish listened to takes of an approved clone and marked them. The labels file holds his marks, one row per take, and the counts are read from it, never typed here. A listen changes no approval: only his own words withdraw one (clone registry withdraw). clone registry list prints each listen under its entry, so an approval is never read without the later evidence.",
+  "listens": [
+    {
+      "name": "krish-voice-elevenlabs-v2",
+      "on": "2026-12-07",
+      "labels": "docs/labels/2026-12-07-rounds-5-7.csv"
+    }
+  ]
+}

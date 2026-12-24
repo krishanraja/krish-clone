@@ -12,7 +12,7 @@ Nothing here uploads or spends a credit. Every upload, clone or generation is a 
 
 Three roles, and what each frees Krish to do:
 
-1. **The identity and consent layer.** `config/synthetic-approvals.json` is the only place a synthetic Krish is authorised, each entry with his exact words and the sha256 of what he approved. content-engine's `ve lint` reads it live from main and refuses any piece that uses a synthetic voice or likeness without a matching entry. This is what lets him ship voiceover shorts without recording each one, and face-led covers from approved generated headshots, knowing nothing unapproved can slip in.
+1. **The identity and consent layer.** `config/synthetic-approvals.json` is the only place a synthetic Krish is authorised, each entry with his exact words and the sha256 of what he approved. content-engine's `ve lint` reads it live from main and refuses any piece that uses a synthetic voice or likeness without a matching entry. This is what lets him ship voiceover shorts without recording each one, and face-led covers from approved generated headshots, knowing nothing unapproved can slip in. The narration voice he approved failed his own ear on 2026-12-07 (`docs/REGISTRY.md`), so voiceover shorts wait for a better one.
 2. **The likeness and voice judge for any generator.** `clone likeness` and `clone evaluate` measure a generator's stills, video or audio against his own photos and recordings, locally, uploading nothing. This is what lets him try a new generator safely: it is judged the same way as the routes he already uses before it joins them.
 3. **The training library.** The voice and face material harvested from approved sources, in the shape each platform asks for, so a better clone can be trained when he chooses to spend on one.
 
@@ -28,15 +28,16 @@ Three roles, and what each frees Krish to do:
 | `clone export elevenlabs --library L --out DIR` | 30 minute MP3s at the PVC spec (192 kbps, about -20 LUFS, -3 dB peak). |
 | `clone twincheck VIDEO --gallery PHOTOS` | Pre-flight for a HeyGen Digital Twin take: ready or reshoot, with reasons. |
 | `clone evaluate --real ... --clone ...` | Speaker similarity of a clone against Krish's own spread. |
-| `clone gate --real ... --takes ... [--labels L]` | The take gate: each clone take scored for identity and delivery (pitch range, speaking rate, pauses) against his real clips, one JSON report per take, and agreement with his own pass or fail labels; trusted only at 80% (`docs/GATE.md`). |
+| `clone gate --real ... --takes ... [--labels L]` | The take gate: each clone take scored for identity and delivery (pitch range, speaking rate, pauses) against his real clips, one JSON report per take, and agreement with his own pass or fail labels. `docs/GATE.md` says when it may be trusted; it is not trusted today. |
 | `clone label-sheet --takes ... --out FILE.csv` | The empty `take,label` sheet Krish fills with pass or fail for `clone gate --labels`: one row per take, the names the gate uses, never overwritten (`docs/GATE.md`, "Labelling takes"). |
 | `clone gate --real ... --phrases ... --clone ... --stock ...` | Whether his voiceprint separates him from his clone and stock voices, against a bar declared before any run; a weak factor only. |
 | `clone likeness --real ... --clone ...` | Face identity of generated stills or video against Krish's own spread: fidelity, drift within a clip, the face staying in shot. Any generator, judged the same way, uploading nothing. |
 | `clone faceprofile PHOTOS --out DIR` | Everything measurable about his face across his own photos: landmark geometry, colour, expression and how each varies. Writes only outside this repository. |
 | `clone abpack` / `clone abscore` | Blind A/B pack for people who know him, and its score. |
 | `clone abpanel` / `clone abrecord` / `clone abscore --record` | Optional: one shuffled page of pairs per listener, their answers recorded back, and a scored record Krish may approve. His own say-so is enough without it. |
-| `clone registry [list\|check\|add\|withdraw]` | The synthetic voices and likenesses Krish has approved, on his own say-so or a scored record (`docs/REGISTRY.md`), which content-engine reads live. |
+| `clone registry [list\|check\|add\|withdraw]` | The synthetic voices and likenesses Krish has approved, on his own say-so or a scored record (`docs/REGISTRY.md`), which content-engine reads live. `list` shows under each one how it did when he listened. |
 | `clone registry verify FILE...` | Read only: recomputes each still's sha256 and says whether it is an approved Higgsfield still; exits 1 if any file is not. |
+| `clone speech check --text FILE --receipt FILE` | Whether a synthetic voice may say these exact words: 0 only when their `check_voice` pass is bound to them by sha256 (`docs/REGISTRY.md`). |
 
 ## Install and first run (Windows home computer)
 
@@ -52,13 +53,17 @@ Already installed, or no git on the computer? `scripts/bootstrap.ps1` is the sam
 
 ## Read next
 
+- `docs/NORTH_STAR.md`: the number everything here serves, its deadline and what counts.
+- `docs/QUALITY_MANUAL.md`: before you change or judge any part, what good is, what checks it and its last real reading.
 - `docs/STRATEGY.md`: the gaps, what closed them, and what only Krish can supply.
+- `docs/RUNBOOK.md`: the exact home computer commands, from install to judging a clone.
 - `docs/CAPTURE.md`: the voice session and the twin take, against each platform's current guidance.
 - `docs/GATE.md`: the take gate, how it is trusted against Krish's own labels, and the voiceprint harness.
 - `docs/EVALUATION.md`: how "indistinguishable" is measured, with the calibration numbers, and what Krish approves (his own say-so is enough).
-- `docs/REGISTRY.md`: the registry of approved clones (ten: four voices and six headshot stills, approved 2026-11-15 to 2026-11-18), its format, and how other repositories read it.
-- `docs/GENERATORS.md`: the bar a new image or video generator must clear, how his narration voice is driven, and the headshot round log.
+- `docs/REGISTRY.md`: the registry of approved clones (ten: three voices, one avatar and six headshot stills, approved 2026-11-15 to 2026-11-18), which of them failed his ear, its format, and how other repositories read it.
+- `docs/GENERATORS.md`: the bar a new image or video generator must clear, every narration voice tried and why each failed, and the headshot round log.
 - `docs/ARCHITECTURE.md`: stages, rerun behaviour and the decisions behind them.
+- `docs/HARNESS_CONTEXT.md`: generated by ai-harness, the sources and checks for administering this repository.
 - `NOW.md`: where it stands and what is next; older status is in `docs/history/LOG.md`.
 
 ## Tests
@@ -67,6 +72,12 @@ Already installed, or no git on the computer? `scripts/bootstrap.ps1` is the sam
 python -m unittest discover -s tests -t . -v
 ```
 
-With the CI extras installed (content-watcher, numpy, OpenCV and onnxruntime, as `.github/workflows/tests.yml` does), 100 tests ran on `main` on 2026-12-20, 2 of them skipped. The gate's tests use synthetic numpy voices and a stand-in for the speaker model. Without those extras 8 test modules cannot import, so a bare checkout is not a test run.
+With the CI extras installed (content-watcher, numpy, OpenCV and onnxruntime, as `.github/workflows/tests.yml` does), 116 tests ran on 2026-12-24, 2 of them skipped. The gate's tests use synthetic numpy voices and a stand-in for the speaker model. Without content-watcher 7 test modules cannot import, so a bare checkout is not a test run.
+
+The quality manual has its own check, which needs only Node and also runs on every pull request:
+
+```sh
+node scripts/check-quality-manual.mjs --self-test && node scripts/check-quality-manual.mjs
+```
 
 Generated tones, noise and stub images only; no face or voice of Krish's enters this repository (it is public, and CI refuses media files).

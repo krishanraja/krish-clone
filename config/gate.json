@@ -29,8 +29,9 @@
       "peak_min_gap_s": 0.1
     },
     "agreement": {
-      "rule": "the gate is trusted only when its pass or fail agrees with Krish's own typed labels on at least this share of labelled takes, over at least min_labels takes",
+      "rule": "the gate is trusted only when its pass or fail agrees with Krish's own typed labels on at least this share of labelled takes, over at least min_labels takes, and on at least the same share of each kind named in also_on_each_of, with none of those kinds empty. Without the second part a gate that failed every take would have been trusted on the 16 fails of 2026-12-07 (added 2026-12-24)",
       "bar": 0.8,
+      "also_on_each_of": ["pass", "fail"],
       "min_labels": 10
     }
   },
