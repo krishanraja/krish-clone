@@ -47,10 +47,14 @@ git -C "$env:USERPROFILE\dev\krish-clone" pull --ff-only
 powershell -ExecutionPolicy Bypass -File "$env:USERPROFILE\dev\krish-clone\scripts\install-krish-clone.ps1"
 & $clone doctor
 
-# 2. Inventory, then harvest, both approved sources. Read inventory.md before each harvest.
-powershell -ExecutionPolicy Bypass -File "$env:USERPROFILE\dev\krish-clone\scripts\run-first-sources.ps1"
+# 2. Inventory the three approved sources. Nothing is copied. Then read inventory.md: this is the step NOW.md asks for.
+powershell -ExecutionPolicy Bypass -File "$env:USERPROFILE\dev\krish-clone\scripts\run-first-sources.ps1" -Step inventory
 & $clone inventory $Inbox --source inbox --out $Library
-& $clone harvest   $Inbox --source inbox --out $Library
+& $clone inventory "$Library\Video" "$Library\voice\uncompressed" "$Library\voice\archive" --source library --out $Library
+
+#    Harvest, which writes media into the library, for episodes and inbox only. The library source is inventory only.
+powershell -ExecutionPolicy Bypass -File "$env:USERPROFILE\dev\krish-clone\scripts\run-first-sources.ps1" -Step harvest
+& $clone harvest $Inbox --source inbox --out $Library
 
 # 3. Twin pre-flight on each phone take, against the headshots.
 Get-ChildItem "$Library\Video\*.mp4" | ForEach-Object { & $clone twincheck $_.FullName --gallery (Get-ChildItem "$Library\Photos\*.png").FullName }
@@ -66,13 +70,11 @@ Get-ChildItem "$Library\Video\*.mp4" | ForEach-Object { & $clone twincheck $_.Fu
 
 `twincheck`, `evaluate` and `likeness` need no source.
 
-The recordings kept in the library itself are the approved source `library` (Krish, 2026-11-14, decision 5.7), for inventory only: it measures them and writes only `manifest.json` and `inventory.md`, copies no media and spends nothing. Point it at the three raw folders, never the whole library, so it does not re-read its own output or the `voice/compressed` copies:
+The recordings kept in the library itself are the approved source `library` (Krish, 2026-11-14, decision 5.7), for inventory only: it measures them and writes only `manifest.json` and `inventory.md`, copies no media and spends nothing. Step 2 points it at the three raw folders, never the whole library, so it does not re-read its own output or the `voice/compressed` copies.
 
-```powershell
-& $clone inventory "$Library\Video" "$Library\voice\uncompressed" "$Library\voice\archive" --source library --out $Library
-```
+Audio that two sources share is counted once. Before 2026-12-24 each command compared only its own files, so a `manifest.json` written earlier may hold the same audio twice: for the count, give `-Library` and `--out` a new empty folder.
 
-A harvest of these recordings, and any upload, waits for Krish's yes.
+A harvest of the `library` recordings, and any upload, waits for Krish's yes.
 
 ## Adding a source
 
@@ -83,7 +85,7 @@ Only Krish approves a source, one at a time:
 & "$env:LOCALAPPDATA\makeyourmindup\krish-clone\venv\Scripts\clone.exe" sources approve camera --local-path "H:\My Drive\...\Camera"
 ```
 
-Then run `inventory` and `harvest` with `--source camera` into the same library. Repeats of audio already kept are skipped.
+Then run `inventory` and `harvest` with `--source camera` into the same library. Repeats of audio already kept are skipped, whichever source or command it came from.
 
 ## After the voice session
 
@@ -114,27 +116,8 @@ clone abpack --real <real clips> --clone <clone clips> --out <folder>
 clone abscore --key <folder>\KEY-do-not-share.json --answers answers.csv
 ```
 
-See `docs/EVALUATION.md`, and `docs/GATE.md` for the take gate (home computer only; trusted only at 80% agreement with his labels).
+See `docs/EVALUATION.md`, and `docs/GATE.md` for the take gate and when it may be trusted (home computer only).
 
-## Labelling takes (Krish, about 5 minutes)
+## Labelling takes
 
-Krish ruled on 2026-12-04 that he labels about 16 clone takes so the gate can be trusted. This is all of it (`docs/GATE.md` has the same steps beside the gate's rules). It runs on his home computer, in PowerShell, where the takes and his real clips live.
-
-1. **Download the takes.** In ElevenLabs, open the speech history and download the takes from rounds 5 to 7 of the Krish v2 voiceover (`docs/GENERATORS.md`, the round log) into one folder, for example `$env:LOCALAPPDATA\makeyourmindup\krish-clone\gate\takes-rounds-5-7`. Downloading a take already made spends no credits. Making a new take is a generation, which spends credits and waits for his yes.
-2. **Make the sheet.**
-   ```powershell
-   $clone = "$env:LOCALAPPDATA\makeyourmindup\krish-clone\venv\Scripts\clone.exe"
-   $gate  = "$env:LOCALAPPDATA\makeyourmindup\krish-clone\gate"
-   & $clone label-sheet --takes "$gate\takes-rounds-5-7" --out "$gate\labels-rounds-5-7.csv"
-   ```
-   It writes a CSV with the header `take,label` and one row per take, sorted by file name, label empty. The names are exactly the ones `clone gate --takes` keys its verdicts by (the same audio and video files, folders searched). It never overwrites a sheet already there, and it refuses two takes with one file name.
-3. **Listen and type.** Open the sheet (Excel or Notepad), play each take, and type `pass` or `fail` in its label cell. Save it as CSV. A row left blank is skipped and counted in the report as not labelled, never read as a label; any word other than pass or fail is refused.
-4. **Run the gate.**
-   ```powershell
-   & $clone gate --real (Get-ChildItem "<library>\voice\clean\*.wav" | Select-Object -First 20).FullName `
-     --takes "$gate\takes-rounds-5-7" --labels "$gate\labels-rounds-5-7.csv" --out "$gate\$(Get-Date -Format yyyy-MM-dd)"
-   ```
-   `--out` must be a folder outside this repository. The summary's `agreement.trusted` turns true at 80% agreement with his labels over 10 or more labelled takes; `left_blank` says how many rows he left empty.
-5. **Then:** wire the gate in front of his ear only if `trusted` is true. If it is not, read which takes disagreed (`gate_pass_krish_fail`, `gate_fail_krish_pass`) before moving any bar in `config/gate.json`.
-
-The labels file holds only take file names and pass or fail, nothing private, but it stays on his machine and out of this repository anyway (both commands refuse an `--out` inside it).
+The steps are in `docs/GATE.md`, "Labelling takes": download the takes, `clone label-sheet`, mark each one pass or fail, run the gate.

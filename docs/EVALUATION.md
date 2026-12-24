@@ -17,7 +17,7 @@ So the speaker floor used to reject other voices from the library (0.45) sits in
 
 ## The take gate (`clone gate`)
 
-The same speaker similarity, applied to each clone take one at a time with delivery measures beside it, so a take that does not sound like him is stopped before it reaches his ear. Trusted only once it agrees with his own pass or fail labels on at least 80% of takes. `docs/GATE.md`.
+The same speaker similarity, applied to each clone take one at a time with delivery measures beside it, so a take that does not sound like him is stopped before it reaches his ear. When it may be trusted against his own labels is in `docs/GATE.md`; it is not trusted today.
 
 ## Face identity
 
