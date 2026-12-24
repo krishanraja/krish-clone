@@ -471,9 +471,14 @@ def _registry(args) -> int:
         return 0
     if not approvals:
         print("no synthetic voice or likeness is approved")
+    # His listens belong to this repository's own registry; another --file has none.
+    listens = registry.load_listens(approvals) if path.resolve() == registry.DEFAULT else {}
     for a in approvals:
         state = "active" if a.active else f"withdrawn {a.withdrawn['on']}"
-        print(f"{a.name:24}{a.kind:10}{a.platform:12}{a.basis:15}{a.approved_on}  {state}  {a.approved_sha256}")
+        print(f"{a.name:36}{a.kind:10}{a.platform:12}{a.basis:15}{a.approved_on}  {state}  {a.approved_sha256}")
+        for heard in listens.get(a.name, []):
+            said = "FAILED his ear" if not heard["passed"] else "heard by him"
+            print(f"  {said} on {heard['on']}: {heard['passed']} of {heard['takes']} takes sounded like him ({heard['labels']})")
     return 0
 
 
