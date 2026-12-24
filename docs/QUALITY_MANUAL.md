@@ -52,7 +52,7 @@ The recordings that voice would learn from: `clone inventory` counts them, `clon
 - **Bad.** Until 24 December 2026 a gate that failed every take would have been trusted, because all 16 labels are fails. His sheet could not be read either: it says `take01`, and the gate looked for `take01.mp3`.
 - **Check.** Blocks the merge: `python -m unittest discover -s tests -t . -v` runs `tests/test_gate.py`, which holds an always-fail gate against his real sheet and expects it to be refused. Run by hand: `python -m krish_clone gate --real <clips> --takes <folder> --labels <sheet> --out <folder>`. Neither can show that it passes a take he would pass, because no such take exists.
 - **Judge.** Krish's typed pass or fail. Nobody fills it in for him.
-- **Last result.** Never run on his takes, so not trusted. A verdict is advice and every take still reaches him.
+- **Last result.** No run on his takes is recorded, so it is not trusted. A verdict is advice and every take still reaches him.
 - **Raise it.** Run it on the 16 labelled takes ([GATE.md](GATE.md), "Labelling takes"): free, and it shows whether it refuses what he refused. Next, add his passes as soon as a voice earns them.
 - **Stop when.** `trusted` reads true. Do not tune the bands to 16 fails; that teaches it only to refuse.
 

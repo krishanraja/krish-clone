@@ -44,7 +44,7 @@ Until a run on his labels says `trusted: true`, a gate verdict is advice, and ev
 
 ### Labelling takes (Krish, about 5 minutes)
 
-Krish ruled on 2026-12-04 that he labels about 16 clone takes so the gate can be trusted. He marked the 16 takes of rounds 5 to 7 on 2026-12-07, so steps 1 to 3 are for the next set. The gate has never been run on those 16. To run it, download each take by the `generation_id` in `docs/labels/2026-12-07-rounds-5-7.csv`, save it under its take name (`take01.mp3`), and go to step 4 with that sheet as `--labels`. All of it runs on his home computer, in PowerShell, where the takes and his real clips live.
+Krish ruled on 2026-12-04 that he labels about 16 clone takes so the gate can be trusted. He marked the 16 takes of rounds 5 to 7 on 2026-12-07, so steps 1 to 3 are for the next set. No run on those 16 is recorded, and before 2026-12-24 the gate could not match that sheet to its takes. To run it, download each take by the `generation_id` in `docs/labels/2026-12-07-rounds-5-7.csv`, save it under its take name (`take01.mp3`), and go to step 4 with that sheet as `--labels`. All of it runs on his home computer, in PowerShell, where the takes and his real clips live.
 
 1. **Download the takes.** In ElevenLabs, open the speech history and download the takes into one folder, for example `$env:LOCALAPPDATA\makeyourmindup\krish-clone\gate\takes-<set>`. Downloading a take already made spends no credits. Making a new take is a generation, which spends credits and waits for his yes.
 2. **Make the sheet.**
