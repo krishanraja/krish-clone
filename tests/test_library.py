@@ -1,11 +1,18 @@
+import importlib.util
+import io
 import json
+import shutil
 import tempfile
 import unittest
+from contextlib import redirect_stdout
 from pathlib import Path
+from unittest import mock
 
-from krish_clone import library, report, voice
+from krish_clone import cli, library, report, voice
 
 from .helpers import FFMPEG, make_audio
+
+HAS_NUMPY = importlib.util.find_spec("numpy") is not None
 
 
 @unittest.skipUnless(FFMPEG, "ffmpeg not installed")
@@ -47,6 +54,57 @@ class LibraryTest(unittest.TestCase):
             name = lib.add_still("key", photo, Still())
             self.assertEqual((root / "lib" / "face" / "photos" / name).read_bytes(), photo.read_bytes())
             self.assertEqual(lib.manifest["face"][name]["source"], "key")
+
+
+@unittest.skipUnless(HAS_NUMPY, "numpy not installed")
+class SharedAudioTest(unittest.TestCase):
+    """The clean minutes decide whether a paid clone goes ahead, and the sources are read one command at a time."""
+
+    def heard(self, seed, lead=0.0):
+        import numpy
+
+        rng = numpy.random.default_rng(seed)
+        body = numpy.repeat(rng.uniform(-35, -12, 200), 10)[:2000]
+        before = int(lead / voice.FRAME)
+        contour = voice.envelope(numpy.concatenate((numpy.full(before, -75.0), body)))
+        segment = voice.judge(voice.Segment(lead + 2.0, lead + 14.0, "hello", snr_db=40))
+        self.assertEqual(segment.tier, "clean")
+        return voice.VoiceRead("x", len(contour) * voice.FRAME, -60, {}, "words", [segment], contour)
+
+    def inventory(self, root, runs):
+        """Inventory each folder with its own command, into one library, as docs/RUNBOOK.md does with the sources."""
+        reads = {}
+        for folder, heard in runs:
+            (root / folder).mkdir(exist_ok=True)
+            path = root / folder / "take.wav"
+            path.write_bytes(f"recording {folder}".encode())
+            reads[path.name + folder] = heard
+            printed = io.StringIO()
+            with mock.patch.object(cli, "RUNTIME", root / "runtime"), \
+                    mock.patch.object(cli.media, "has_audio_stream", lambda p: True), \
+                    mock.patch.object(cli.voice, "read", lambda p, verifier=None: reads[p.name + p.parent.name]), \
+                    redirect_stdout(printed):
+                code = cli.main(["inventory", str(path), "--sample", "--no-face", "--out", str(root / "lib")])
+            self.assertEqual(code, 0)
+        return library.Library(root / "lib").manifest, printed.getvalue()
+
+    def test_audio_two_sources_share_is_counted_once_across_two_commands(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            same, other_cut, fresh = self.heard(1), self.heard(1, lead=5.0), self.heard(2)
+            manifest, _ = self.inventory(root, [("episodes", same), ("inbox", other_cut), ("library", fresh)])
+            self.assertEqual(len(manifest["voice"]), 2)  # the shared 12 seconds once, the new 12 seconds once
+            self.assertEqual(len(manifest["duplicates"]), 1)
+            manifest, _ = self.inventory(root, [("episodes", same), ("inbox", other_cut)])  # a rerun changes no count
+            self.assertEqual((len(manifest["voice"]), len(manifest["duplicates"])), (2, 1))
+
+    def test_a_library_measured_elsewhere_says_what_it_could_not_compare(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.inventory(root, [("episodes", self.heard(1))])
+            shutil.rmtree(root / "runtime")
+            _, printed = self.inventory(root, [("inbox", self.heard(1, lead=5.0))])
+            self.assertIn("not compared with 1 file(s)", printed)
 
 
 class ReportTest(unittest.TestCase):
