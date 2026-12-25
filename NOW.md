@@ -1,7 +1,7 @@
 ---
 repo: krishanraja/krish-clone
 product: krish-clone (voice and likeness training library)
-as_of: 2026-12-24
+as_of: 2026-12-25
 head: 507670c
 lifecycle: building
 production_url: none (runs on Krish's own machines)
@@ -22,10 +22,11 @@ The engine that builds Krish's voice and likeness training library from his own 
 
 Krish, so they can appear in more pieces than they can record; and content-engine, which reads the approvals registry before any piece uses a synthetic Krish.
 
-## Where it is right now (as of 2026-12-24)
+## Where it is right now (as of 2026-12-25)
 
 <!-- north-star-state {"week_of":"2026-12-21","week_target":null,"current":null,"current_as_of":null,"current_source":null,"urgency":4,"urgency_reason":"not measured yet; ladder pending its first reading"} --> **North Star number: U4, not measured.** Share of people who know Krish who cannot tell the generated clip from the real one: not measured yet, on the way to 90% by 22 February 2027. Measuring it comes first.
 
+- The North Star file now names the goal of Krish's that this repository serves, and says in one line what the repository is there to do. Its North Star, number, target and date are unchanged. (2026-12-25)
 - `docs/QUALITY_MANUAL.md` says, part by part, what good is, what checks it and its last real reading, and every pull request checks it against the repository. Four faults were found and fixed. The take gate is now trusted only if it agrees with Krish on his passes and on his fails. His sheet of 2026-12-07 can be read by the gate. Audio held in two sources counts once towards the 30 clean minutes. `clone registry list` prints a failed listen under its approval. `clone twincheck` has its first tests. The register holds three voices, one avatar and six stills. 116 tests ran on 2026-12-24, 2 skipped. (2026-12-24)
 - The blind test can now give the North Star reading: a judge may answer "cannot tell", and `clone abscore` prints the share that picked wrong or could not tell beside the unchanged 60% pass rule. Nobody has judged a clip yet, so the number is still not measured. `scripts/bootstrap.ps1` installs into `dev\krish-clone`, the shared layout's folder. (2026-12-22)
 - **No voice here passes Krish's own ear.** They listened blind to 16 takes of "Krish v2" on 2026-12-07 and marked all 16 "doesn't sound like me", the take approved on 17 November included. The designed voice route is closed (`docs/GENERATORS.md`, "Blind listen"). The route left is the ElevenLabs Professional Voice Clone, trained on Krish's own recordings.
@@ -50,13 +51,13 @@ Earlier changes are in `docs/history/LOG.md`.
 
 ## What is next and what is waiting on Krish
 
-- Next (2026-12-24): A session on Krish's home computer runs `clone inventory` on the three approved sources (`docs/RUNBOOK.md`, "Next: the free local evaluation"; free, no media copied); done when `inventory.md` states the clean voice minutes against the 30 minute minimum and this file carries the figure.
+- Next (2026-12-25): A session on Krish's home computer runs `clone inventory` on the three approved sources (`docs/RUNBOOK.md`, "Next: the free local evaluation"; free, no media copied); done when `inventory.md` states the clean voice minutes against the 30 minute minimum and this file carries the figure.
 - Then: if there are 30 clean minutes, a session quotes the Professional Voice Clone and Krish says yes or no to that upload. If there are not, Krish records the voice session (`docs/CAPTURE.md`), which only they can do.
 - Hold: the harvest of the library folder's own recordings. Krish approved inventory only; a yes naming the harvest clears it.
 - Hold: the HeyGen twin. Run `clone twincheck` on the two phone takes; a take that passes goes to Krish for the upload yes, a fail means a reshoot.
 - Hold: trusting the take gate. It needs labelled takes that Krish passes, which first exist once a voice sounds like them.
 - Standing rule (2026-12-10): before any ElevenLabs or HeyGen generation in Krish's voice, the session runs `check_voice` on the exact words, writes the receipt and runs `clone speech check`, with Krish's yes for the call itself.
-- North Star check (2026-12-24): holds.
+- North Star check (2026-12-25): holds.
 
 ## Read next
 
