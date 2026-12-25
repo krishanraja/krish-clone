@@ -3,7 +3,9 @@
 Status: set (Ruling, Krish, 2026-11-29: he asked Claude to set it: "you set 3").
 Owner: Krish Raja
 
-Serves: the Ikigai's "organise the mundane": Krish appears in more Make Your Mind Up pieces than he can record, through synthetic voices and likenesses he approved by the exact file.
+Serves: the goal "The company runs without him" in Krish's goals (ai-harness `state/goals.yaml`), and through it the Ikigai's "organise the mundane": Krish appears in more Make Your Mind Up pieces than he can record, through synthetic voices and likenesses he approved by the exact file.
+
+Job: make an approved copy of Krish's voice and face, for pieces he has no time to record, used only where he said yes.
 
 A 60 second clip of Krish that 9 in 10 people who know him cannot tell is generated, at a tenth of the cost of filming it (proposed 2026-10-29, adopted 2026-11-29).
 
